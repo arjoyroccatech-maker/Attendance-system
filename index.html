@@ -378,7 +378,7 @@
 
     .card {
       background-color: var(--surface); padding: 0; border-radius: 24px;
-      width: 100%; max-width: 660px; margin-left: auto; margin-right: auto; text-align: center;
+      width: 100%; max-width: 660px; text-align: center;
       box-shadow: var(--shadow-terminal);
       display: none; animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden;
       border: 1.5px solid var(--border);
@@ -388,6 +388,15 @@
     @keyframes popIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes formSwapIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .form-animating {
+      animation: formSwapIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .card-padding { padding: 28px 44px 24px 44px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
@@ -434,6 +443,7 @@
     .role-card h2 { margin: 0 0 8px 0; font-size: 28px; font-weight: 800; letter-spacing: -0.6px; }
     .role-card p { color: var(--ink-muted); font-size: 14.5px; margin: 0 0 32px 0; }
     .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .role-grid.single-role-view { grid-template-columns: minmax(0, 340px); justify-content: center; }
     .role-btn {
       background: var(--surface-recessed); border: 1.5px solid var(--border); border-radius: 20px;
       padding: 32px 22px; cursor: pointer; text-align: center;
@@ -2272,14 +2282,14 @@
 
     <!-- PORTAL SELECTOR ENTRY SCREEN -->
     <div id="role-selector" class="card role-card active-card">
-      <button type="button" class="role-switch-logo-btn" id="form-role-switch-btn" onclick="switchRoleFromForm()" title="Switch between Employee and Manager" aria-label="Switch between Employee and Manager">
+      <button type="button" class="role-switch-logo-btn" id="form-role-switch-btn" onclick="switchRoleFromForm()" title="Switch to Manager" aria-label="Switch to Manager">
         <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
       </button>
       <div class="eyebrow-badge">Attendance Terminal</div>
       <h2>Choose Your Workspace</h2>
       <p>Select Employee to log shifts, or Manager to manage your team.</p>
-      <div class="role-grid">
-        <button type="button" class="role-btn employee-role" onclick="selectEmployeeRole()">
+      <div class="role-grid single-role-view" id="role-card-grid">
+        <button type="button" class="role-btn employee-role" id="role-card-employee" onclick="selectEmployeeRole()">
           <div class="role-icon-circle">
             <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
           </div>
@@ -2288,7 +2298,7 @@
           <div class="role-status-pill" id="emp-role-pill">New Setup</div>
         </button>
 
-        <button type="button" class="role-btn manager-role" onclick="selectManagerRole()">
+        <button type="button" class="role-btn manager-role" id="role-card-manager" onclick="selectManagerRole()" style="display: none;">
           <div class="role-icon-circle">
             <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
           </div>
@@ -3042,24 +3052,23 @@
 
     function applyFormRoleState(role) {
       formRoleMode = role === 'manager' ? 'manager' : 'employee';
-      const empBtn = document.querySelector('#role-selector .role-btn.employee-role');
-      const mgrBtn = document.querySelector('#role-selector .role-btn.manager-role');
+      const empBtn = document.getElementById('role-card-employee');
+      const mgrBtn = document.getElementById('role-card-manager');
       const switchBtn = document.getElementById('form-role-switch-btn');
 
+      const activeBtn = formRoleMode === 'employee' ? empBtn : mgrBtn;
+      const hiddenBtn = formRoleMode === 'employee' ? mgrBtn : empBtn;
+
       if (empBtn && mgrBtn) {
-        if (formRoleMode === 'employee') {
-          empBtn.style.display = 'flex';
-          mgrBtn.style.display = 'none';
-        } else {
-          empBtn.style.display = 'none';
-          mgrBtn.style.display = 'flex';
-        }
+        hiddenBtn.style.display = 'none';
+        activeBtn.style.display = 'flex';
+        activeBtn.classList.remove('form-animating');
+        void activeBtn.offsetWidth;
+        activeBtn.classList.add('form-animating');
       }
 
       if (switchBtn) {
-        switchBtn.title = formRoleMode === 'employee'
-          ? 'Switch to Manager'
-          : 'Switch to Employee';
+        switchBtn.title = formRoleMode === 'employee' ? 'Switch to Manager' : 'Switch to Employee';
         switchBtn.setAttribute('aria-label', switchBtn.title);
       }
     }
@@ -5112,7 +5121,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str || "").replace(/\/g, "\\").replace(/'/g, "\'");
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
 
     // --- PERSISTENT WORKSTATION-PAIRED MOBILE TOKEN (100% iOS CODE SCANNER & ANDROID COMPATIBLE) ---
