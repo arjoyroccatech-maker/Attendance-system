@@ -378,7 +378,7 @@
 
     .card {
       background-color: var(--surface); padding: 0; border-radius: 24px;
-      width: 100%; max-width: 660px; text-align: center;
+      width: 100%; max-width: 660px; margin-left: auto; margin-right: auto; text-align: center;
       box-shadow: var(--shadow-terminal);
       display: none; animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden;
       border: 1.5px solid var(--border);
@@ -393,7 +393,38 @@
     .card-padding { padding: 28px 44px 24px 44px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
 
     /* --- PORTAL SELECTOR --- */
-    .role-card { max-width: 660px; padding: 48px 42px; }
+    .role-card { max-width: 660px; padding: 48px 42px; position: relative; }
+    .role-switch-logo-btn {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-recessed);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .role-switch-logo-btn:hover {
+      background: #FFFFFF;
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+    body.night-stage .role-switch-logo-btn:hover {
+      background: #1E293B;
+      border-color: #475569;
+      color: #F8FAFC;
+    }
+    .role-switch-logo-btn svg {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
+    }
     .eyebrow-badge {
       display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase;
       letter-spacing: 0.8px; color: var(--emerald); background: var(--emerald-bg);
@@ -2241,6 +2272,9 @@
 
     <!-- PORTAL SELECTOR ENTRY SCREEN -->
     <div id="role-selector" class="card role-card active-card">
+      <button type="button" class="role-switch-logo-btn" id="form-role-switch-btn" onclick="switchRoleFromForm()" title="Switch between Employee and Manager" aria-label="Switch between Employee and Manager">
+        <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
+      </button>
       <div class="eyebrow-badge">Attendance Terminal</div>
       <h2>Choose Your Workspace</h2>
       <p>Select Employee to log shifts, or Manager to manage your team.</p>
@@ -2772,6 +2806,7 @@
     let memberPhotoCache = {};
     let chartInstances = {};
     let serverTodayStr = "";
+    let formRoleMode = "employee";
     window.shiftStartTime = null;
 
 
@@ -3005,6 +3040,34 @@
       return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
+    function applyFormRoleState(role) {
+      formRoleMode = role === 'manager' ? 'manager' : 'employee';
+      const empBtn = document.querySelector('#role-selector .role-btn.employee-role');
+      const mgrBtn = document.querySelector('#role-selector .role-btn.manager-role');
+      const switchBtn = document.getElementById('form-role-switch-btn');
+
+      if (empBtn && mgrBtn) {
+        if (formRoleMode === 'employee') {
+          empBtn.style.display = 'flex';
+          mgrBtn.style.display = 'none';
+        } else {
+          empBtn.style.display = 'none';
+          mgrBtn.style.display = 'flex';
+        }
+      }
+
+      if (switchBtn) {
+        switchBtn.title = formRoleMode === 'employee'
+          ? 'Switch to Manager'
+          : 'Switch to Employee';
+        switchBtn.setAttribute('aria-label', switchBtn.title);
+      }
+    }
+
+    function switchRoleFromForm() {
+      applyFormRoleState(formRoleMode === 'employee' ? 'manager' : 'employee');
+    }
+
     function showRoleSelector() {
       if (isMobile) return;
       clearInterval(qrPollingInterval);
@@ -3042,6 +3105,7 @@
         }
       }
 
+      applyFormRoleState('employee');
       switchCard('role-selector');
     }
 
@@ -5048,7 +5112,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return String(str || "").replace(/\/g, "\\").replace(/'/g, "\'");
     }
 
     // --- PERSISTENT WORKSTATION-PAIRED MOBILE TOKEN (100% iOS CODE SCANNER & ANDROID COMPATIBLE) ---
