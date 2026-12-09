@@ -1443,7 +1443,7 @@
       border-color: rgba(217, 119, 6, 0.38);
     }
     .cal-day-cell.today-day {
-      box-shadow: 0 0 0 2.5px var(--emerald);
+      box-shadow: 0 0 0 2.5px var(--blue);
     }
     .cal-day-num {
       font-size: 13px;
@@ -1968,6 +1968,10 @@
             <select id="insightsTeamFilter" class="kiosk-select" onchange="renderManagerInsights()">
               <option value="ALL">All Teams</option>
             </select>
+            <button type="button" class="btn-export-xlsx" onclick="generateAiPptxReport()">
+              <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+              Export PPTX Report
+            </button>
           </div>
         </div>
 
@@ -2069,6 +2073,29 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Compact Pop-Up AI Chat Box inside Insights Tab -->
+      <div id="insights-ai-popup-wrap" style="position:fixed; right:24px; bottom:24px; z-index:80; display:none; flex-direction:column; align-items:flex-end; gap:10px;">
+        <div id="insights-ai-popup-panel" style="display:none; width:360px; max-width:calc(100vw - 36px); background:var(--surface); border:1.5px solid var(--border); border-radius:18px; box-shadow:0 20px 44px -10px rgba(15,23,42,0.28); overflow:hidden; text-align:left;">
+          <div style="padding:12px 14px; background:var(--surface-recessed); border-bottom:1.5px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:13.5px; font-weight:800; color:var(--ink);">AI Attendance Assistant</div>
+              <div style="font-size:11px; color:var(--ink-muted);">Ask about absences, dates, months, or shift data</div>
+            </div>
+            <button type="button" onclick="toggleInsightsAiPopup(false)" style="background:none; border:none; font-size:18px; font-weight:800; color:var(--ink-muted); cursor:pointer; line-height:1;">×</button>
+          </div>
+          <div id="insights-ai-chat-log" style="padding:12px 14px; max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; font-size:12.5px; line-height:1.45;">
+            <div style="padding:9px 11px; border-radius:12px; background:var(--surface-recessed); color:var(--ink);">Ask who was absent on a date or month, or ask anything about your attendance records.</div>
+          </div>
+          <form onsubmit="handleInsightsPopupSubmit(event)" style="padding:10px 12px; border-top:1px solid var(--border-subtle); display:flex; gap:8px;">
+            <input type="text" id="insightsAiChatInput" class="kiosk-input" style="flex:1; min-width:0; min-height:36px; padding:6px 10px; font-size:12.5px;" placeholder="Ask about absences or shifts..." autocomplete="off">
+            <button type="submit" class="btn-export-xlsx" id="btn-insights-ai-send" style="min-height:36px; padding:6px 12px; font-size:12px;">Send</button>
+          </form>
+        </div>
+        <button type="button" id="btn-insights-ai-fab" onclick="toggleInsightsAiPopup()" class="btn-export-xlsx" style="border-radius:999px; padding:10px 16px; font-size:13px;">
+          <span>AI Chat</span>
+        </button>
       </div>
 
       <!-- VIEW 3: ATTENDANCE LOGS + EXCEL EXPORT -->
@@ -2997,6 +3024,8 @@
       }
 
       document.getElementById('mgr-terminal-deck').classList.remove('active');
+      const aiPopupWrap = document.getElementById('insights-ai-popup-wrap');
+      if (aiPopupWrap) { aiPopupWrap.style.display = 'none'; toggleInsightsAiPopup(false); }
       const empShell = document.getElementById('emp-workspace-shell');
       if (empShell) empShell.classList.remove('active');
 
@@ -3737,6 +3766,11 @@
         document.getElementById(`dock-btn-${k}`).classList.toggle('active', k === viewKey);
         document.getElementById(`deck-view-${k}`).classList.toggle('active', k === viewKey);
       });
+      const aiPopupWrap = document.getElementById('insights-ai-popup-wrap');
+      if (aiPopupWrap) {
+        aiPopupWrap.style.display = (viewKey === 'insights') ? 'flex' : 'none';
+        if (viewKey !== 'insights') toggleInsightsAiPopup(false);
+      }
       if (viewKey === 'insights') {
         renderManagerInsights();
       } else if (viewKey === 'announce') {
@@ -4762,7 +4796,6 @@
 
       const firstDayOfWeek = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const todayIso = new Date().toISOString().slice(0, 10);
 
       let cellsHtml = "";
       for (let b = 0; b < firstDayOfWeek; b++) {
@@ -4772,7 +4805,6 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const isoDate = `${monthPrefix}-${String(d).padStart(2, '0')}`;
         const logs = dayRecordsMap[isoDate] || [];
-        const isToday = (isoDate === todayIso);
 
         if (logs.length > 0) {
           const primaryLog = logs[0];
@@ -4782,7 +4814,7 @@
           const hrsText = primaryLog.totalHours ? `${primaryLog.totalHours} hrs` : "Active";
 
           cellsHtml += `
-            <div class="cal-day-cell has-log ${modeCls}-day ${isToday ? 'today-day' : ''}" onclick="showEmpCalendarDayDetail('${isoDate}')">
+            <div class="cal-day-cell has-log ${modeCls}-day" onclick="showEmpCalendarDayDetail('${isoDate}')">
               <div class="cal-day-num"><span>${d}</span></div>
               <div>
                 <div class="cal-mode-pill ${modeCls}">${modeLabel}</div>
@@ -4792,7 +4824,7 @@
           `;
         } else {
           cellsHtml += `
-            <div class="cal-day-cell ${isToday ? 'today-day' : ''}">
+            <div class="cal-day-cell">
               <div class="cal-day-num"><span style="color:var(--ink-muted);">${d}</span></div>
             </div>
           `;
@@ -6008,6 +6040,473 @@
         submitBtn.style.opacity = "1";
       }
     }
-  </script>
+
+    // =========================================================================
+    // INSIGHTS POP-UP AI ADVISOR (Brief-Yet-Detailed 50/50 + Clean Text + PPTX Fix)
+    // =========================================================================
+    let insightsAiChatHistory_ = [];
+    let pptxGenLoaderPromise_ = null;
+
+    function toggleInsightsAiPopup(forceState) {
+      const panel = document.getElementById('insights-ai-popup-panel');
+      if (!panel) return;
+      const nextOpen = (typeof forceState === 'boolean')
+        ? forceState
+        : (panel.style.display === 'none' || !panel.style.display);
+      panel.style.display = nextOpen ? 'block' : 'none';
+      if (nextOpen) {
+        setTimeout(() => {
+          const inp = document.getElementById('insightsAiChatInput');
+          if (inp) inp.focus();
+        }, 50);
+      }
+    }
+
+    function cleanProfessionalAiText_(rawText) {
+      return String(rawText || "")
+        .replace(/^\s*#{1,6}\s*/gm, "")
+        .replace(/\*\*+/g, "")
+        .replace(/^\s*[-*•]+\s+/gm, "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function appendInsightsChatBubble_(role, text) {
+      const logEl = document.getElementById('insights-ai-chat-log');
+      if (!logEl) return;
+      const msgDiv = document.createElement('div');
+      const isUser = role === 'user';
+      msgDiv.style.cssText = isUser
+        ? "align-self:flex-end; max-width:85%; padding:8px 11px; border-radius:12px; background:var(--ink); color:#FFFFFF; font-weight:600; white-space:pre-line; word-break:break-word;"
+        : "align-self:flex-start; max-width:90%; padding:8px 11px; border-radius:12px; background:var(--surface-recessed); border:1px solid var(--border); color:var(--ink); white-space:pre-line; word-break:break-word;";
+      msgDiv.textContent = isUser ? String(text || "") : cleanProfessionalAiText_(text);
+      logEl.appendChild(msgDiv);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function handleInsightsPopupSubmit(ev) {
+      if (ev) ev.preventDefault();
+      const inp = document.getElementById('insightsAiChatInput');
+      if (!inp) return;
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
+      askInsightsAiBot(q);
+    }
+
+    function buildBalancedAdvisorData_() {
+      const records = (cachedManagerRecords || []).map(r => ({
+        date: String(r.date || "").trim(),
+        employeeName: String(r.employeeName || "").trim().toUpperCase(),
+        team: String(r.team || "").trim().toUpperCase(),
+        timeIn: r.timeIn || "",
+        timeOut: r.timeOut || "",
+        status: r.timeOut ? "Completed" : "Active",
+        totalHours: r.totalHours || "",
+        workArrangement: r.workArrangement || "Onsite"
+      }));
+
+      const members = (cachedManagerMembers || []).map(m => ({
+        name: String(m.name || "").trim().toUpperCase(),
+        team: String(m.team || "").trim().toUpperCase(),
+        deviceStatus: m.deviceStatus || ""
+      }));
+
+      return {
+        referenceDate: serverTodayStr || new Date().toLocaleDateString('en-CA'),
+        members: members,
+        records: records
+      };
+    }
+
+    async function askInsightsAiBot(questionText, customInstruction) {
+      const cleanQ = String(questionText || "").trim();
+      if (!cleanQ) return null;
+
+      appendInsightsChatBubble_("user", cleanQ);
+      insightsAiChatHistory_.push({ role: "user", text: cleanQ });
+
+      const sendBtn = document.getElementById('btn-insights-ai-send');
+      if (sendBtn) sendBtn.disabled = true;
+
+      const logEl = document.getElementById('insights-ai-chat-log');
+      const typingId = "ins-ai-typing-" + Date.now();
+      if (logEl) {
+        const tDiv = document.createElement('div');
+        tDiv.id = typingId;
+        tDiv.style.cssText = "align-self:flex-start; padding:8px 11px; border-radius:12px; background:var(--surface-recessed); color:var(--ink-muted); font-style:italic;";
+        tDiv.textContent = "Checking the numbers for you...";
+        logEl.appendChild(tDiv);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      const dataCtx = buildBalancedAdvisorData_();
+      const recentHistory = insightsAiChatHistory_.slice(-6).map(m => `${m.role === 'user' ? 'Manager' : 'Advisor'}: ${m.text}`).join("\n");
+
+      const promptOverride = [
+        "Answer ONLY what is asked or requested. Keep the reply brief and strictly focused on the question.",
+        customInstruction ? ("Focus: " + customInstruction) : "",
+        recentHistory ? ("Recent conversation:\n" + recentHistory) : "",
+        "Question: " + cleanQ,
+        "Attendance Data:\n" + JSON.stringify(dataCtx)
+      ].filter(Boolean).join("\n\n");
+
+      let replyText = "";
+      try {
+        const res = await fetchFreshApi({
+          action: "GEMINI_INSIGHTS_ANALYSIS",
+          scope_label: "50/50 Brief-Detailed Advisor • " + (dataCtx.referenceDate || ""),
+          metrics: {
+            chatQuestion: cleanQ,
+            promptOverride: promptOverride
+          }
+        });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.lines) && data.lines.length) {
+          replyText = cleanProfessionalAiText_(data.lines.map(l => String(l || "").trim()).filter(Boolean).join("\n\n"));
+        } else if (data && data.error) {
+          replyText = "AI error: " + String(data.error);
+        }
+      } catch (err) {
+        replyText = "Connection error reaching AI backend.";
+      }
+
+      const typingEl = document.getElementById(typingId);
+      if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
+
+      if (!replyText) replyText = "No response received from AI.";
+      appendInsightsChatBubble_("bot", replyText);
+      insightsAiChatHistory_.push({ role: "assistant", text: replyText });
+      if (sendBtn) sendBtn.disabled = false;
+      return replyText;
+    }
+
+    function ensurePptxGenLoaded_() {
+      if (window.PptxGenJS) return Promise.resolve(window.PptxGenJS);
+      if (pptxGenLoaderPromise_) return pptxGenLoaderPromise_;
+      pptxGenLoaderPromise_ = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
+        s.onload = () => window.PptxGenJS ? resolve(window.PptxGenJS) : reject(new Error("PptxGenJS failed to load"));
+        s.onerror = () => reject(new Error("Network error loading PptxGenJS"));
+        document.head.appendChild(s);
+      });
+      return pptxGenLoaderPromise_;
+    }
+
+    // Renders a crisp 16:9 canvas image (1920x1080) with exact aspect ratio fit so slides never clip or misalign
+    function renderCleanInsightsSnapshotImage_(teamFilter) {
+      const insightsEl = document.getElementById('deck-view-insights');
+      const wasHidden = insightsEl && !insightsEl.classList.contains('active');
+      const prevDisplay = insightsEl ? insightsEl.style.display : "";
+
+      if (wasHidden && insightsEl) {
+        insightsEl.style.display = "block";
+        renderManagerInsights();
+      }
+
+      const trendCanvas = document.getElementById('chart-daily-trend');
+      const modeCanvas = document.getElementById('chart-work-mode');
+      const teamCanvas = document.getElementById('chart-team-hours');
+      const peakCanvas = document.getElementById('chart-checkin-hours');
+
+      const kpis = [
+        { val: document.getElementById('ins-total-hours')?.innerText || "0.0 hrs", lbl: "Total Logged Hours", bar: "#059669" },
+        { val: document.getElementById('ins-avg-hours')?.innerText || "0.0 hrs", lbl: "Avg Shift Duration", bar: "#2563EB" },
+        { val: document.getElementById('ins-onsite-share')?.innerText || "0% Onsite", lbl: "Work Mode Split", bar: "#D97706" },
+        { val: document.getElementById('ins-top-team')?.innerText || "—", lbl: "Most Active Team", bar: "#7C3AED" }
+      ];
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1920;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = "#F4F7FA";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "800 30px Inter, sans-serif";
+      ctx.fillText("Workforce Insights & Analytics", 48, 54);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 18px Inter, sans-serif";
+      ctx.fillText(`Scope: ${teamFilter === "ALL" ? "All Teams" : teamFilter}`, 48, 84);
+
+      const marginX = 48;
+      const gap = 24;
+      const kpiW = (canvas.width - marginX * 2 - gap * 3) / 4;
+      const kpiH = 104;
+      const kpiY = 108;
+
+      kpis.forEach((k, i) => {
+        const x = marginX + i * (kpiW + gap);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 2;
+        ctx.fillRect(x, kpiY, kpiW, kpiH);
+        ctx.strokeRect(x, kpiY, kpiW, kpiH);
+
+        ctx.fillStyle = k.bar;
+        ctx.fillRect(x, kpiY, 8, kpiH);
+
+        ctx.fillStyle = "#0F172A";
+        ctx.font = "800 30px Inter, sans-serif";
+        ctx.fillText(k.val, x + 24, kpiY + 44);
+
+        ctx.fillStyle = "#64748B";
+        ctx.font = "700 16px Inter, sans-serif";
+        ctx.fillText(k.lbl, x + 24, kpiY + 78);
+      });
+
+      const drawChartPanel = (srcCanvas, title, sub, x, y, w, h) => {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 2;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+
+        ctx.fillStyle = "#0F172A";
+        ctx.font = "800 22px Inter, sans-serif";
+        ctx.fillText(title, x + 24, y + 36);
+
+        ctx.fillStyle = "#64748B";
+        ctx.font = "500 15px Inter, sans-serif";
+        ctx.fillText(sub, x + 24, y + 60);
+
+        if (srcCanvas && srcCanvas.width > 0 && srcCanvas.height > 0) {
+          const padX = 24;
+          const padTop = 76;
+          const availW = w - padX * 2;
+          const availH = h - padTop - 20;
+          const scale = Math.min(availW / srcCanvas.width, availH / srcCanvas.height);
+          const dw = srcCanvas.width * scale;
+          const dh = srcCanvas.height * scale;
+          const dx = x + (w - dw) / 2;
+          const dy = y + padTop + (availH - dh) / 2;
+          ctx.drawImage(srcCanvas, dx, dy, dw, dh);
+        }
+      };
+
+      const topRowY = 236;
+      const topRowH = 392;
+      drawChartPanel(trendCanvas, "Daily Shift & Hours Trend", "Shift volume vs. total hours logged", marginX, topRowY, 1140, topRowH);
+      drawChartPanel(modeCanvas, "Work Arrangement Split", "Onsite vs. Work From Home", marginX + 1140 + gap, topRowY, canvas.width - marginX * 2 - 1140 - gap, topRowH);
+
+      const botRowY = 652;
+      const botRowH = 380;
+      const botW = (canvas.width - marginX * 2 - gap) / 2;
+      drawChartPanel(teamCanvas, "Total Hours by Team", "Cumulative completed hours per department", marginX, botRowY, botW, botRowH);
+      drawChartPanel(peakCanvas, "Peak Check-In Windows", "Hourly distribution of employee Time In scans", marginX + botW + gap, botRowY, botW, botRowH);
+
+      const outUrl = canvas.toDataURL("image/png", 1.0);
+      if (wasHidden && insightsEl) {
+        insightsEl.style.display = prevDisplay;
+      }
+      return outUrl;
+    }
+
+    async function generateAiPptxReport() {
+      toggleInsightsAiPopup(true);
+      const teamFilter = (document.getElementById('insightsTeamFilter')?.value || "ALL").toUpperCase();
+      const scopeLabel = teamFilter === "ALL" ? "All Teams" : teamFilter;
+
+      const scopedRecords = teamFilter === "ALL"
+        ? (cachedManagerRecords || [])
+        : (cachedManagerRecords || []).filter(r => String(r.team || "").trim().toUpperCase() === teamFilter);
+
+      const scopedMembers = teamFilter === "ALL"
+        ? (cachedManagerMembers || [])
+        : (cachedManagerMembers || []).filter(m => String(m.team || "").trim().toUpperCase() === teamFilter);
+
+      if (!scopedRecords.length && !scopedMembers.length) {
+        showToast("No attendance records available to generate a PPTX report.", "error");
+        return;
+      }
+
+      showToast("Building PPTX report...", "info");
+
+      const snapshotDataUrl = renderCleanInsightsSnapshotImage_(teamFilter);
+      const todayRef = serverTodayStr || new Date().toLocaleDateString('en-CA');
+
+      const balancedPrompt = [
+        "Write a brief yet detailed 50/50 executive summary for the final slide of a manager attendance presentation (" + scopeLabel + ").",
+        "Keep it concise and readable while including specific names, dates, shift times, logged hours, and WFH vs Onsite figures.",
+        "Blend a warm, helpful human colleague tone with clear, objective management guidance.",
+        "Never use ***, **, #, ##, ###, or bullet asterisks or dashes.",
+        "Cover: (1) key takeaways on hours, WFH vs Onsite split, and check-in timing, (2) specific employees needing an attendance alert or check-in, and (3) practical suggestions.",
+        "Data:\n" + JSON.stringify({
+          date: todayRef,
+          members: scopedMembers.map(m => ({ name: m.name, team: m.team, status: m.deviceStatus })),
+          records: scopedRecords.map(r => ({
+            employee: r.employeeName,
+            team: r.team,
+            mode: r.workArrangement || "Onsite",
+            date: r.date,
+            timeIn: r.timeIn,
+            timeOut: r.timeOut || "Active / Missing Time Out",
+            hours: r.totalHours || "—"
+          }))
+        })
+      ].join("\n\n");
+
+      const aiText = await askInsightsAiBot(
+        `Summarize attendance with alerts and suggestions for ${scopeLabel}`,
+        balancedPrompt
+      );
+
+      const cleanedText = cleanProfessionalAiText_(aiText);
+      const analysisParagraphs = cleanedText
+        .split(/\n+/)
+        .map(p => p.trim())
+        .filter(Boolean);
+
+      try {
+        const PptxGen = await ensurePptxGenLoaded_();
+        const pptx = new PptxGen();
+        // Standard 16:9 widescreen slide dimensions: 13.333" wide x 7.5" high
+        const SLIDE_W = 13.333;
+        const SLIDE_H = 7.5;
+        pptx.defineLayout({ name: "WIDE_16_9", width: SLIDE_W, height: SLIDE_H });
+        pptx.layout = "WIDE_16_9";
+        pptx.author = localStorage.getItem('mgrName') || "Attendance Terminal";
+        pptx.company = "87seconds-Group";
+        pptx.title = `Attendance Report - ${scopeLabel}`;
+
+        const navy = "0F172A";
+        const slate = "334155";
+        const muted = "64748B";
+        const emerald = "059669";
+        const blue = "2563EB";
+        const amber = "D97706";
+        const white = "FFFFFF";
+        const softBg = "F4F7FA";
+
+        // Slide 1: Centered Title Slide
+        const s1 = pptx.addSlide();
+        s1.background = { color: navy };
+        s1.addText("87SECONDS-GROUP • ATTENDANCE TERMINAL", {
+          x: 0.9, y: 1.75, w: SLIDE_W - 1.8, h: 0.4,
+          fontSize: 13, bold: true, color: "34D399", charSpacing: 1.1
+        });
+        s1.addText("Workforce Attendance & Insights Report", {
+          x: 0.9, y: 2.3, w: SLIDE_W - 1.8, h: 0.85,
+          fontSize: 36, bold: true, color: white
+        });
+        s1.addText(`${scopeLabel}  •  ${todayRef}  •  ${scopedRecords.length} shift log(s)`, {
+          x: 0.9, y: 3.25, w: SLIDE_W - 1.8, h: 0.45,
+          fontSize: 15.5, color: "CBD5E1"
+        });
+
+        // Slide 2: Aligned 16:9 Snapshot Image (exact 16:9 aspect ratio: 12.133" x 6.825", centered)
+        const s2 = pptx.addSlide();
+        s2.background = { color: softBg };
+        s2.addText("Insights & Analytics Snapshot", {
+          x: 0.6, y: 0.14, w: SLIDE_W - 1.2, h: 0.34,
+          fontSize: 17, bold: true, color: navy
+        });
+        if (snapshotDataUrl && snapshotDataUrl.startsWith("data:image/png;base64,")) {
+          const base64Png = snapshotDataUrl.replace(/^data:image\/png;base64,/, "");
+          const imgW = 12.133;
+          const imgH = 6.825; // exact 16:9 ratio matching 1920x1080
+          const imgX = (SLIDE_W - imgW) / 2;
+          const imgY = 0.52;
+          s2.addImage({
+            data: "image/png;base64," + base64Png,
+            x: imgX, y: imgY, w: imgW, h: imgH,
+            sizing: { type: "contain", w: imgW, h: imgH }
+          });
+        }
+
+        // Slide 3+: Aligned Employee Shift Table
+        const rowsPerSlide = 12;
+        const headerRow = [
+          { text: "Employee Name", options: { bold: true, color: white, fill: { color: navy } } },
+          { text: "Team", options: { bold: true, color: white, fill: { color: navy } } },
+          { text: "Mode", options: { bold: true, color: white, fill: { color: navy } } },
+          { text: "Date", options: { bold: true, color: white, fill: { color: navy } } },
+          { text: "Time In", options: { bold: true, color: white, fill: { color: navy } } },
+          { text: "Time Out", options: { bold: true, color: white, fill: { color: navy } } },
+          { text: "Hours", options: { bold: true, color: white, fill: { color: navy }, align: "right" } }
+        ];
+
+        const tableRows = scopedRecords.map(r => {
+          const modeStr = String(r.workArrangement || "Onsite");
+          const isWfh = /home|wfh/i.test(modeStr);
+          return [
+            { text: String(r.employeeName || "—"), options: { bold: true, color: navy } },
+            { text: String(r.team || "—"), options: { color: slate } },
+            { text: isWfh ? "WFH" : "Onsite", options: { bold: true, color: isWfh ? amber : blue } },
+            { text: String(r.date || "—"), options: { color: slate } },
+            { text: String(r.timeIn || "—"), options: { color: slate } },
+            { text: String(r.timeOut || "Active"), options: { color: r.timeOut ? slate : emerald, bold: !r.timeOut } },
+            { text: String(r.totalHours || "—"), options: { color: navy, bold: true, align: "right" } }
+          ];
+        });
+
+        const totalSlides = Math.max(1, Math.ceil(tableRows.length / rowsPerSlide));
+        for (let p = 0; p < totalSlides; p++) {
+          const slide = pptx.addSlide();
+          slide.background = { color: white };
+          const suffix = totalSlides > 1 ? ` (${p + 1}/${totalSlides})` : "";
+          slide.addText(`Employee Attendance & Shift Times${suffix}`, {
+            x: 0.6, y: 0.28, w: SLIDE_W - 1.2, h: 0.45,
+            fontSize: 20, bold: true, color: navy
+          });
+          slide.addText("Employee names, WFH / Onsite arrangement, dates, and shift times", {
+            x: 0.6, y: 0.72, w: SLIDE_W - 1.2, h: 0.3,
+            fontSize: 12, color: muted
+          });
+
+          const slice = tableRows.slice(p * rowsPerSlide, (p + 1) * rowsPerSlide);
+          slide.addTable([headerRow, ...slice], {
+            x: 0.6, y: 1.15, w: SLIDE_W - 1.2,
+            fontSize: 11,
+            border: { type: "solid", pt: 0.75, color: "CBD5E1" },
+            colW: [2.75, 1.55, 1.15, 1.55, 1.75, 2.23, 1.15],
+            rowH: 0.42,
+            valign: "middle"
+          });
+        }
+
+        // Final Slide: Brief-Yet-Detailed Summary, Alerts & Suggestions
+        const sFinal = pptx.addSlide();
+        sFinal.background = { color: softBg };
+        sFinal.addText("Attendance Analysis, Alerts & Suggestions", {
+          x: 0.6, y: 0.28, w: SLIDE_W - 1.2, h: 0.45,
+          fontSize: 20, bold: true, color: navy
+        });
+        sFinal.addText("Brief yet data-rich summary with a 50/50 personal and professional perspective", {
+          x: 0.6, y: 0.72, w: SLIDE_W - 1.2, h: 0.3,
+          fontSize: 12, color: muted
+        });
+
+        sFinal.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+          x: 0.6, y: 1.15, w: SLIDE_W - 1.2, h: 5.85,
+          fill: { color: white },
+          line: { color: "CBD5E1", pt: 1 }
+        });
+
+        const textRuns = analysisParagraphs.slice(0, 10).map((line, idx) => ({
+          text: (idx === 0 ? "" : "\n\n") + line,
+          options: {
+            fontSize: 13.5,
+            color: /alert|missing|active|absent|check/i.test(line) ? "991B1B" : slate
+          }
+        }));
+
+        sFinal.addText(textRuns, {
+          x: 0.88, y: 1.38, w: SLIDE_W - 1.76, h: 5.4,
+          valign: "top"
+        });
+
+        const safeScope = scopeLabel.replace(/[^A-Za-z0-9_-]/g, "_");
+        await pptx.writeFile({ fileName: `Attendance_Report_${safeScope}_${todayRef}.pptx` });
+        showToast("Downloaded PPTX report", "success");
+      } catch (err) {
+        showToast("PPTX export failed: " + (err && err.message ? err.message : err), "error");
+      }
+    }
+
+    </script>
 </body>
 </html>
