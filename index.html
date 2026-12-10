@@ -6122,11 +6122,73 @@
       askInsightsAiBot(q);
     }
 
+    function extractRawUiInspection_() {
+      const deck = document.getElementById('mgr-terminal-deck');
+      if (!deck) return {};
+
+      const cleanText = (el) => {
+        if (!el) return "";
+        return String(el.innerText || "")
+          .replace(/\r/g, "")
+          .replace(/[ \t]+/g, " ")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+      };
+
+      const viewIds = [
+        ['live', 'deck-view-live'],
+        ['insights', 'deck-view-insights'],
+        ['history', 'deck-view-history'],
+        ['devices', 'deck-view-devices'],
+        ['missing', 'deck-view-missing'],
+        ['announce', 'deck-view-announce'],
+        ['links', 'deck-view-links']
+      ];
+
+      const rawTabsText = {};
+      const visibleRenderedText = [];
+
+      const kpiEl = deck.querySelector('.terminal-kpi-grid');
+      if (kpiEl) visibleRenderedText.push(cleanText(kpiEl));
+
+      viewIds.forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const wasActive = el.classList.contains('active');
+        const prevDisplay = el.style.display;
+        if (!wasActive) el.style.display = 'block';
+        const txt = cleanText(el);
+        rawTabsText[key] = txt.slice(0, 8000);
+        if (wasActive) visibleRenderedText.push(txt);
+        if (!wasActive) el.style.display = prevDisplay;
+      });
+
+      const activeControls = {
+        liveTeamFilter: document.getElementById('liveTeamFilter')?.value || 'ALL',
+        insightsTeamFilter: document.getElementById('insightsTeamFilter')?.value || 'ALL',
+        mgrSearchInput: document.getElementById('mgrSearchInput')?.value || '',
+        mgrFilterTeam: document.getElementById('mgrFilterTeam')?.value || 'ALL',
+        mgrFilterArr: document.getElementById('mgrFilterArr')?.value || 'ALL',
+        mgrFilterStatus: document.getElementById('mgrFilterStatus')?.value || 'ALL',
+        annTeamSelect: document.getElementById('annTeamSelect')?.value || 'ALL',
+        annTitleInput: document.getElementById('annTitleInput')?.value || '',
+        annMessageInput: document.getElementById('annMessageInput')?.value || ''
+      };
+
+      return {
+        inspectedAt: new Date().toISOString(),
+        activeControls: activeControls,
+        visibleScreenText: visibleRenderedText.join("\n\n---\n\n").slice(0, 12000),
+        allTabsRawText: rawTabsText
+      };
+    }
+
     function buildManagerUiDashboardSnapshot_() {
       const activeTab = getActiveManagerTabKey_();
       const todayRef = serverTodayStr || new Date().toLocaleDateString('en-CA');
       const allMembers = cachedManagerMembers || [];
       const allRecords = cachedManagerRecords || [];
+      const rawUiInspection = extractRawUiInspection_();
 
       const liveFilterEl = document.getElementById('liveTeamFilter');
       const liveFilter = liveFilterEl ? liveFilterEl.value : "ALL";
@@ -6228,7 +6290,8 @@
         devices: devicesView,
         openShifts: openShiftsView,
         smsBlast: smsView,
-        teamLinks: teamLinksView
+        teamLinks: teamLinksView,
+        rawUiInspection: rawUiInspection
       };
     }
 
@@ -6245,6 +6308,7 @@
         openShifts: uiSnapshot.openShifts,
         smsBlast: uiSnapshot.smsBlast,
         teamLinks: uiSnapshot.teamLinks,
+        rawUiInspection: uiSnapshot.rawUiInspection,
         members: (cachedManagerMembers || []).map(m => ({
           name: String(m.name || "").trim().toUpperCase(),
           team: String(m.team || "").trim().toUpperCase(),
@@ -6288,13 +6352,13 @@
       const recentHistory = insightsAiChatHistory_.slice(-6).map(m => `${m.role === 'user' ? 'Manager' : 'Advisor'}: ${m.text}`).join("\n");
 
       const promptOverride = [
-        "You are speaking directly to the Manager inside the Manager Dashboard as a helpful, conversational teammate with full visibility into Live Team, Insights, Attendance Logs, Devices, Open Shifts, SMS Blast, and Team Links.",
+        "You are speaking directly to the Manager inside the Manager Dashboard as a helpful, conversational teammate with raw UI inspection across Live Team, Insights, Attendance Logs, Devices, Open Shifts, SMS Blast, and Team Links.",
         "Style rules: Answer only what is asked—give the direct answer first without fluff. Explain more only when asked to explain or when adding a brief explanation genuinely helps clarify the answer. Write in clean, natural, well-crafted sentences appropriate for an AI assistant, with a subtle, tasteful touch of warmth or empathy where fitting.",
-        "Only include facts supported by the provided Manager Dashboard UI Data; never invent missing records or figures.",
+        "Use both the structured dashboard data and the raw UI text inspection (visibleScreenText, allTabsRawText, and activeControls) so you can answer based on what is actually shown on the UI. Only include facts supported by the provided Manager Dashboard UI Data; never invent missing records or figures.",
         customInstruction ? ("Focus: " + customInstruction) : "",
         recentHistory ? ("Recent conversation:\n" + recentHistory) : "",
         "Manager Question: " + cleanQ,
-        "Manager Dashboard UI Data:\n" + JSON.stringify(dataCtx)
+        "Manager Dashboard UI Data & Raw UI Inspection:\n" + JSON.stringify(dataCtx)
       ].filter(Boolean).join("\n\n");
 
       let replyText = "";
