@@ -3767,10 +3767,11 @@
         document.getElementById(`deck-view-${k}`).classList.toggle('active', k === viewKey);
       });
       const aiPopupWrap = document.getElementById('insights-ai-popup-wrap');
+      const deckActive = document.getElementById('mgr-terminal-deck')?.classList.contains('active');
       if (aiPopupWrap) {
-        aiPopupWrap.style.display = (viewKey === 'insights') ? 'flex' : 'none';
-        if (viewKey !== 'insights') toggleInsightsAiPopup(false);
+        aiPopupWrap.style.display = deckActive ? 'flex' : 'none';
       }
+      updateInsightsAiSubtitle_(viewKey);
       if (viewKey === 'insights') {
         renderManagerInsights();
       } else if (viewKey === 'announce') {
@@ -3809,6 +3810,9 @@
       document.getElementById('standard-footer').style.display = 'none';
       document.getElementById('nav-sub-label').innerText = "Manager Command Terminal";
       document.getElementById('mgr-terminal-deck').classList.add('active');
+      const aiPopupWrapOpen = document.getElementById('insights-ai-popup-wrap');
+      if (aiPopupWrapOpen) aiPopupWrapOpen.style.display = 'flex';
+      updateInsightsAiSubtitle_('live');
 
       updateTerminalDeckData(manager, records, members, announcements, teamLinks, teams);
 
@@ -6047,6 +6051,29 @@
     let insightsAiChatHistory_ = [];
     let pptxGenLoaderPromise_ = null;
 
+    function getActiveManagerTabKey_() {
+      const activeBtn = document.querySelector('.terminal-tab.active');
+      if (!activeBtn || !activeBtn.id) return 'live';
+      return activeBtn.id.replace('dock-btn-', '') || 'live';
+    }
+
+    function updateInsightsAiSubtitle_(tabKey) {
+      const panel = document.getElementById('insights-ai-popup-panel');
+      if (!panel) return;
+      const subEl = panel.querySelector('div > div:nth-child(2)');
+      if (!subEl) return;
+      const labels = {
+        live: 'Viewing Live Team • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
+        insights: 'Viewing Insights • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
+        history: 'Viewing Attendance Logs • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
+        devices: 'Viewing Devices • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
+        missing: 'Viewing Open Shifts • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
+        announce: 'Viewing SMS Blast • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
+        links: 'Viewing Team Links • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links'
+      };
+      subEl.textContent = labels[tabKey] || labels.live;
+    }
+
     function toggleInsightsAiPopup(forceState) {
       const panel = document.getElementById('insights-ai-popup-panel');
       if (!panel) return;
@@ -6055,6 +6082,7 @@
         : (panel.style.display === 'none' || !panel.style.display);
       panel.style.display = nextOpen ? 'block' : 'none';
       if (nextOpen) {
+        updateInsightsAiSubtitle_(getActiveManagerTabKey_());
         setTimeout(() => {
           const inp = document.getElementById('insightsAiChatInput');
           if (inp) inp.focus();
@@ -6094,11 +6122,44 @@
       askInsightsAiBot(q);
     }
 
-    function buildBalancedAdvisorData_() {
-      const records = (cachedManagerRecords || []).map(r => ({
-        date: String(r.date || "").trim(),
-        employeeName: String(r.employeeName || "").trim().toUpperCase(),
-        team: String(r.team || "").trim().toUpperCase(),
+    function buildManagerUiDashboardSnapshot_() {
+      const activeTab = getActiveManagerTabKey_();
+      const todayRef = serverTodayStr || new Date().toLocaleDateString('en-CA');
+      const allMembers = cachedManagerMembers || [];
+      const allRecords = cachedManagerRecords || [];
+
+      const liveFilterEl = document.getElementById('liveTeamFilter');
+      const liveFilter = liveFilterEl ? liveFilterEl.value : "ALL";
+      const visibleLiveMembers = (liveFilter === "ALL"
+        ? allMembers
+        : allMembers.filter(m => String(m.team || "").trim().toUpperCase() === liveFilter)
+      ).map(m => {
+        const nameLower = String(m.name || "").toLowerCase();
+        const activeShift = allRecords.find(r => String(r.employeeName || "").toLowerCase() === nameLower && r.timeIn && !r.timeOut);
+        const todayDone = allRecords.find(r => String(r.employeeName || "").toLowerCase() === nameLower && r.date === todayRef && r.timeOut);
+        return {
+          name: m.name,
+          team: m.team,
+          presence: activeShift ? "ACTIVE" : (todayDone ? "DONE" : "OFFLINE"),
+          timeIn: activeShift ? activeShift.timeIn : (todayDone ? todayDone.timeIn : ""),
+          timeOut: todayDone ? todayDone.timeOut : "",
+          mode: activeShift ? (activeShift.workArrangement || "Onsite") : (todayDone ? (todayDone.workArrangement || "Onsite") : ""),
+          totalHours: todayDone ? (todayDone.totalHours || "") : ""
+        };
+      });
+
+      const insightsSummary = {
+        teamFilter: document.getElementById('insightsTeamFilter')?.value || "ALL",
+        totalLoggedHours: document.getElementById('ins-total-hours')?.innerText || "",
+        avgShiftDuration: document.getElementById('ins-avg-hours')?.innerText || "",
+        workModeSplit: document.getElementById('ins-onsite-share')?.innerText || "",
+        mostActiveTeam: document.getElementById('ins-top-team')?.innerText || ""
+      };
+
+      const filteredLogs = (cachedFilteredRecords && cachedFilteredRecords.length ? cachedFilteredRecords : allRecords).slice(0, 120).map(r => ({
+        date: r.date || "",
+        employeeName: r.employeeName || "",
+        team: r.team || "",
         timeIn: r.timeIn || "",
         timeOut: r.timeOut || "",
         status: r.timeOut ? "Completed" : "Active",
@@ -6106,16 +6167,99 @@
         workArrangement: r.workArrangement || "Onsite"
       }));
 
-      const members = (cachedManagerMembers || []).map(m => ({
-        name: String(m.name || "").trim().toUpperCase(),
-        team: String(m.team || "").trim().toUpperCase(),
-        deviceStatus: m.deviceStatus || ""
+      const devicesView = allMembers.map(m => ({
+        name: m.name || "",
+        team: m.team || "",
+        phone: m.phone || "",
+        email: m.email || "",
+        deviceId: m.deviceId || "Unbound",
+        deviceStatus: m.deviceStatus || "Pending"
+      }));
+
+      const openShiftsView = allRecords.filter(r => r.timeIn && !r.timeOut).map(r => ({
+        rowNumber: r._row,
+        date: r.date || "",
+        employeeName: r.employeeName || "",
+        team: r.team || "",
+        timeIn: r.timeIn || "",
+        workArrangement: r.workArrangement || "Onsite"
+      }));
+
+      const smsView = {
+        targetTeamFilter: document.getElementById('annTeamSelect')?.value || "ALL",
+        readyRecipientsCount: document.getElementById('sms-ready-count')?.innerText || "",
+        draftHeadline: document.getElementById('annTitleInput')?.value || "",
+        draftMessage: document.getElementById('annMessageInput')?.value || "",
+        recentAnnouncements: (cachedAnnouncements || []).slice(0, 30).map(a => ({
+          sentAt: a.sentAt || "",
+          title: a.title || "",
+          message: a.message || "",
+          recipientsCount: a.recipientsCount || 0,
+          status: a.status || ""
+        }))
+      };
+
+      const teamLinksView = (cachedTeamLinks || []).map(l => ({
+        title: l.title || "",
+        category: l.category || "",
+        targetTeam: l.targetTeam || "ALL",
+        url: l.url || "",
+        manager: l.manager || ""
       }));
 
       return {
-        referenceDate: serverTodayStr || new Date().toLocaleDateString('en-CA'),
-        members: members,
-        records: records
+        activeTab: activeTab,
+        referenceDate: todayRef,
+        kpis: {
+          activeNow: document.getElementById('stat-active-shifts')?.innerText || "0",
+          teamMembers: document.getElementById('stat-total-members')?.innerText || "0",
+          totalLogs: document.getElementById('stat-total-logs')?.innerText || "0",
+          openShifts: document.getElementById('stat-missing-outs')?.innerText || "0"
+        },
+        liveTeam: {
+          filter: liveFilter,
+          members: visibleLiveMembers
+        },
+        insights: insightsSummary,
+        attendanceLogs: {
+          countLabel: document.getElementById('mgr-filtered-count')?.innerText || "",
+          records: filteredLogs
+        },
+        devices: devicesView,
+        openShifts: openShiftsView,
+        smsBlast: smsView,
+        teamLinks: teamLinksView
+      };
+    }
+
+    function buildBalancedAdvisorData_() {
+      const uiSnapshot = buildManagerUiDashboardSnapshot_();
+      return {
+        referenceDate: uiSnapshot.referenceDate,
+        activeDashboardTab: uiSnapshot.activeTab,
+        kpis: uiSnapshot.kpis,
+        liveTeam: uiSnapshot.liveTeam,
+        insights: uiSnapshot.insights,
+        attendanceLogs: uiSnapshot.attendanceLogs,
+        devices: uiSnapshot.devices,
+        openShifts: uiSnapshot.openShifts,
+        smsBlast: uiSnapshot.smsBlast,
+        teamLinks: uiSnapshot.teamLinks,
+        members: (cachedManagerMembers || []).map(m => ({
+          name: String(m.name || "").trim().toUpperCase(),
+          team: String(m.team || "").trim().toUpperCase(),
+          deviceStatus: m.deviceStatus || ""
+        })),
+        records: (cachedManagerRecords || []).map(r => ({
+          date: String(r.date || "").trim(),
+          employeeName: String(r.employeeName || "").trim().toUpperCase(),
+          team: String(r.team || "").trim().toUpperCase(),
+          timeIn: r.timeIn || "",
+          timeOut: r.timeOut || "",
+          status: r.timeOut ? "Completed" : "Active",
+          totalHours: r.totalHours || "",
+          workArrangement: r.workArrangement || "Onsite"
+        }))
       };
     }
 
@@ -6135,7 +6279,7 @@
         const tDiv = document.createElement('div');
         tDiv.id = typingId;
         tDiv.style.cssText = "align-self:flex-start; padding:8px 11px; border-radius:12px; background:var(--surface-recessed); color:var(--ink-muted); font-style:italic;";
-        tDiv.textContent = "Checking the numbers for you...";
+        tDiv.textContent = "Checking the dashboard data for you...";
         logEl.appendChild(tDiv);
         logEl.scrollTop = logEl.scrollHeight;
       }
@@ -6144,20 +6288,24 @@
       const recentHistory = insightsAiChatHistory_.slice(-6).map(m => `${m.role === 'user' ? 'Manager' : 'Advisor'}: ${m.text}`).join("\n");
 
       const promptOverride = [
-        "Answer ONLY what is asked or requested. Keep the reply brief and strictly focused on the question.",
+        "You are the AI assistant inside the Manager Dashboard. You have full visibility into what is shown on the Manager UI across Live Team, Insights, Attendance Logs, Devices, Open Shifts, SMS Blast, and Team Links.",
+        "Answer ONLY what is asked or requested using the exact dashboard data provided below. Keep the reply clear, accurate, and strictly focused on the question.",
         customInstruction ? ("Focus: " + customInstruction) : "",
         recentHistory ? ("Recent conversation:\n" + recentHistory) : "",
         "Question: " + cleanQ,
-        "Attendance Data:\n" + JSON.stringify(dataCtx)
+        "Manager Dashboard UI Data:\n" + JSON.stringify(dataCtx)
       ].filter(Boolean).join("\n\n");
 
       let replyText = "";
       try {
         const res = await fetchFreshApi({
           action: "GEMINI_INSIGHTS_ANALYSIS",
-          scope_label: "50/50 Brief-Detailed Advisor • " + (dataCtx.referenceDate || ""),
+          scope_label: "Manager UI Assistant (" + dataCtx.activeDashboardTab + ") • " + (dataCtx.referenceDate || ""),
+          ui_dashboard_snapshot: dataCtx,
           metrics: {
             chatQuestion: cleanQ,
+            activeDashboardTab: dataCtx.activeDashboardTab,
+            uiDashboardSnapshot: dataCtx,
             promptOverride: promptOverride
           }
         });
