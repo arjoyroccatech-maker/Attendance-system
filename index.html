@@ -2804,10 +2804,23 @@
       }
     }
 
+    function refreshInsightsUserBubblesTheme_(isNight) {
+      const logEl = document.getElementById('insights-ai-chat-log');
+      if (!logEl) return;
+      Array.from(logEl.children).forEach(el => {
+        if (el.style && el.style.alignSelf === 'flex-end') {
+          el.style.background = isNight ? '#1E293B' : '#0F172A';
+          el.style.border = isNight ? '1px solid #334155' : 'none';
+          el.style.color = isNight ? '#F8FAFC' : '#FFFFFF';
+        }
+      });
+    }
+
     function toggleNightStage() {
       const nextState = !document.body.classList.contains('night-stage');
       localStorage.setItem('kioskNightStage', nextState ? '1' : '0');
       applyNightStage(nextState);
+      refreshInsightsUserBubblesTheme_(nextState);
       if (document.getElementById('deck-view-insights') && document.getElementById('deck-view-insights').classList.contains('active')) {
         renderManagerInsights();
       }
@@ -6104,8 +6117,11 @@
       if (!logEl) return;
       const msgDiv = document.createElement('div');
       const isUser = role === 'user';
+      const isNight = document.body.classList.contains('night-stage');
       msgDiv.style.cssText = isUser
-        ? "align-self:flex-end; max-width:85%; padding:8px 11px; border-radius:12px; background:var(--ink); color:#FFFFFF; font-weight:600; white-space:pre-line; word-break:break-word;"
+        ? (isNight
+            ? "align-self:flex-end; max-width:85%; padding:8px 11px; border-radius:12px; background:#1E293B; border:1px solid #334155; color:#F8FAFC; font-weight:600; white-space:pre-line; word-break:break-word;"
+            : "align-self:flex-end; max-width:85%; padding:8px 11px; border-radius:12px; background:#0F172A; color:#FFFFFF; font-weight:600; white-space:pre-line; word-break:break-word;")
         : "align-self:flex-start; max-width:90%; padding:8px 11px; border-radius:12px; background:var(--surface-recessed); border:1px solid var(--border); color:var(--ink); white-space:pre-line; word-break:break-word;";
       msgDiv.textContent = isUser ? String(text || "") : cleanProfessionalAiText_(text);
       logEl.appendChild(msgDiv);
