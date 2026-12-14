@@ -11,6 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- Chart.js for Executive Manager Insights -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.js"></script>
   
   <style>
     :root {
@@ -2505,10 +2506,25 @@
         <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
       </div>
       <h2>Registration Complete</h2>
-      <p>Save your 4-digit Authentication Code to unlock your kiosk and verify QR scans.</p>
+      <p>Save your 4-digit Authentication Code to unlock your kiosk.</p>
       <div id="auth-code-display">0000</div>
       <p style="color: var(--crimson); font-weight: 600; font-size: 13px;">⚠️ Write this down or keep it private.</p>
-      <button class="btn-save" onclick="openEmployeeKiosk()">I Have Saved It, Continue</button>
+      <button class="btn-save" onclick="openPostRegFaceEnroll()">I Have Saved It, Continue</button>
+    </div>
+
+    <!-- FACE REGISTRATION AFTER AUTH CODE -->
+    <div id="laptop-face-enroll" class="card setup-card">
+      <div class="form-icon-header" style="background:var(--emerald-bg); color:var(--emerald);">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      </div>
+      <h2>Register Your Face</h2>
+      <p>Capture your face to enroll your facial profile for attendance verification.</p>
+      <div style="position: relative; width: 100%; height: 200px; margin: 0 auto 14px auto; border-radius: 14px; overflow: hidden; background: #0F172A; border: 1.5px solid var(--border);">
+        <video id="post-reg-face-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+      </div>
+      <div id="post-reg-face-status" style="font-size: 13px; font-weight: 700; color: var(--ink-muted); margin-bottom: 14px; min-height: 18px;">Starting camera...</div>
+      <button type="button" class="btn-save" id="btn-post-reg-face" onclick="completeFaceRegistrationAndOpenKiosk()">Register Face &amp; Open Kiosk</button>
+      <span class="sub-link" onclick="skipFaceEnrollAndOpenKiosk()">Skip for now</span>
     </div>
 
     <!-- EMPLOYEE WORKSPACE SHELL (Left Sidebar Dock + Kiosk / Calendar / History / Tools) -->
@@ -2600,7 +2616,7 @@
               Time Out
             </button>
           </div>
-          <span class="otp-fallback-link" onclick="startEmailOTP()">Can't scan QR? Use Email OTP</span>
+          <span class="otp-fallback-link" onclick="startEmailOTP()">Use Email OTP</span>
         </div>
 
         <!-- Switch Manager PD-XXXX Inline Panel -->
@@ -2623,13 +2639,17 @@
           <span class="cancel-link" onclick="cancelOTP()">Cancel</span>
         </div>
 
-        <!-- QR Display -->
-        <div id="qr-section" style="display: none;">
-          <div id="qrcode-container"><img id="qr-image" src="" alt="QR Code"></div>
-          <div class="qr-waiting" id="qr-waiting-text"><div class="spinner"></div> Awaiting mobile verification...</div>
-          <div class="qr-countdown" id="qr-countdown-text">QR expires in 60s</div>
+        <!-- Face Recognition Verification Display (Auto-Recognizes Without Clicking Verify) -->
+        <div id="qr-section" style="display: none; max-width: 340px; margin: 0 auto;">
+          <div id="face-video-wrap" style="position: relative; width: 260px; height: 195px; margin: 4px auto; border-radius: 16px; overflow: hidden; background: #0F172A; border: 1.5px solid var(--border);">
+            <video id="face-cam-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+          </div>
+          <div class="qr-waiting" id="qr-waiting-text"><div class="spinner"></div> <span id="face-detect-label">Scanning face automatically...</span></div>
+          <div class="qr-countdown" id="qr-countdown-text">Face recognition active</div>
           <span class="cancel-link" onclick="cancelQR()">Cancel</span>
         </div>
+
+
       </div>
 
       <!-- Bottom Status Bar -->
@@ -3022,7 +3042,7 @@
       qrExpiryTimer = null;
       window.shiftStartTime = null;
 
-      ['empName', 'team', 'empPhone', 'empEmail', 'authCode', 'empManagerCode', 'empTargetSheetId', 'profileDataUrl', 'profileFileId', 'localShiftStart', 'kioskPairToken'].forEach(k => {
+      ['empName', 'team', 'empPhone', 'empEmail', 'authCode', 'empManagerCode', 'empTargetSheetId', 'profileDataUrl', 'profileFileId', 'localShiftStart', 'kioskPairToken', 'laptopDeviceId', 'boundFaceLaptopId'].forEach(k => {
         localStorage.removeItem(k);
       });
       switchCard('laptop-setup');
@@ -3737,7 +3757,7 @@
           const localEmpSheetId = String(localStorage.getItem('empTargetSheetId') || "").trim();
           if ((mgrCode && localEmpMgrCode === String(mgrCode).trim().toUpperCase()) ||
               (mgrSheetId && localEmpSheetId === String(mgrSheetId).trim())) {
-            ['empName', 'team', 'empPhone', 'empEmail', 'authCode', 'empManagerCode', 'empTargetSheetId', 'profileDataUrl', 'profileFileId', 'localShiftStart', 'kioskPairToken'].forEach(k => localStorage.removeItem(k));
+            ['empName', 'team', 'empPhone', 'empEmail', 'authCode', 'empManagerCode', 'empTargetSheetId', 'profileDataUrl', 'profileFileId', 'localShiftStart', 'kioskPairToken', 'laptopDeviceId', 'boundFaceLaptopId'].forEach(k => localStorage.removeItem(k));
             cachedEmployeeRecords = [];
             cachedEmployeeLinks = [];
           }
@@ -4303,7 +4323,6 @@
             <td>${statusTag}</td>
             <td>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn-kiosk-sm" onclick="handleDeviceAction('${escapeAttr(m.name)}', 'RESET')">Reset Phone</button>
                 ${toggleBtn}
                 <button type="button" class="btn-kiosk-sm danger" onclick="handleDeviceAction('${escapeAttr(m.name)}', 'REMOVE')">Remove Account</button>
               </div>
@@ -4316,7 +4335,7 @@
     async function handleDeviceAction(empName, deviceAction) {
       let label = "";
       if (deviceAction === "RESET") {
-        label = `Reset bound mobile phone for ${empName}? Their next QR scan will register their new device.`;
+        label = `Reset bound laptop workstation and login binding for ${empName}? Their next login/scan on a laptop will bind that laptop.`;
       } else if (deviceAction === "BLOCK") {
         label = `Suspend attendance access for ${empName}?`;
       } else if (deviceAction === "UNBLOCK") {
@@ -4349,7 +4368,7 @@
           if (deviceAction === "REMOVE") {
             const localEmp = String(localStorage.getItem('empName') || "").trim().toLowerCase();
             if (localEmp && localEmp === String(empName).trim().toLowerCase()) {
-              ['empName', 'team', 'empPhone', 'empEmail', 'authCode', 'empManagerCode', 'empTargetSheetId', 'profileDataUrl', 'profileFileId', 'localShiftStart', 'kioskPairToken'].forEach(k => {
+              ['empName', 'team', 'empPhone', 'empEmail', 'authCode', 'empManagerCode', 'empTargetSheetId', 'profileDataUrl', 'profileFileId', 'localShiftStart', 'kioskPairToken', 'laptopDeviceId', 'boundFaceLaptopId'].forEach(k => {
                 localStorage.removeItem(k);
               });
             }
@@ -5173,17 +5192,24 @@
       return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
 
-    // --- PERSISTENT WORKSTATION-PAIRED MOBILE TOKEN (100% iOS CODE SCANNER & ANDROID COMPATIBLE) ---
-    function getOrCreateKioskPairToken() {
-      let ktok = "";
-      try { ktok = localStorage.getItem('kioskPairToken') || ""; } catch (e) {}
-      if (!ktok || !ktok.toUpperCase().startsWith("PHONE-")) {
+    // --- UNIQUE REGISTERED LAPTOP WORKSTATION ID (NO PHONE-* TOKEN) ---
+    function getOrCreateLaptopDeviceId() {
+      let lapId = "";
+      try { lapId = localStorage.getItem('laptopDeviceId') || ""; } catch (e) {}
+      if (!lapId || !lapId.toUpperCase().startsWith("LAPTOP-")) {
         const randPart = Math.floor(100000 + Math.random() * 900000);
         const charPart = Math.random().toString(36).substring(2, 6).toUpperCase();
-        ktok = `PHONE-${randPart}-${charPart}`;
-        try { localStorage.setItem('kioskPairToken', ktok); } catch (e) {}
+        lapId = `LAPTOP-${randPart}-${charPart}`;
+        try { localStorage.setItem('laptopDeviceId', lapId); } catch (e) {}
       }
-      return ktok;
+      try {
+        document.cookie = `laptopDeviceId=${lapId}; max-age=31536000; path=/; SameSite=Lax`;
+      } catch (e) {}
+      return lapId;
+    }
+
+    function getOrCreateKioskPairToken() {
+      return getOrCreateLaptopDeviceId();
     }
 
     function getOrCreateMobileDeviceId() {
@@ -5923,72 +5949,293 @@
       }
     }
 
+    let humanEngine_ = null;
+    let humanReady_ = false;
+    let faceStream_ = null;
+    let faceAutoScanTimer_ = null;
+    let faceAutoScanBusy_ = false;
+    let faceAutoScanDone_ = false;
+    let postRegFaceStream_ = null;
+    let pendingFaceAction_ = null;
+
+    async function loadHumanEngine_() {
+      if (humanReady_ && humanEngine_) return true;
+      if (!window.Human) {
+        await new Promise((resolve) => {
+          const iv = setInterval(() => { if (window.Human) { clearInterval(iv); resolve(); } }, 120);
+          setTimeout(() => { clearInterval(iv); resolve(); }, 6000);
+        });
+      }
+      if (!window.Human) return false;
+      const HumanCtor = window.Human.Human || window.Human;
+      humanEngine_ = new HumanCtor({
+        modelBasePath: 'https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/models/',
+        face: {
+          enabled: true,
+          detector: { enabled: true, rotation: false, maxDetected: 1 },
+          mesh: { enabled: true },
+          iris: { enabled: false },
+          description: { enabled: true },
+          emotion: { enabled: false },
+          antispoof: { enabled: false },
+          liveness: { enabled: false }
+        },
+        body: { enabled: false },
+        hand: { enabled: false },
+        object: { enabled: false },
+        gesture: { enabled: false }
+      });
+      await humanEngine_.load();
+      await humanEngine_.warmup();
+      humanReady_ = true;
+      return true;
+    }
+
+    async function extractHumanFaceEmbedding_(videoEl) {
+      const ok = await loadHumanEngine_();
+      if (!ok || !humanEngine_ || !videoEl || videoEl.readyState < 2) return null;
+      const res = await humanEngine_.detect(videoEl);
+      const face = res && Array.isArray(res.face) && res.face.length ? res.face[0] : null;
+      if (!face || !Array.isArray(face.embedding) || !face.embedding.length) return null;
+      return face.embedding.map(n => Number(Number(n).toFixed(5)));
+    }
+
+    function stopFaceCamera_() {
+      if (faceAutoScanTimer_) {
+        clearInterval(faceAutoScanTimer_);
+        faceAutoScanTimer_ = null;
+      }
+      faceAutoScanBusy_ = false;
+      if (faceStream_) {
+        try { faceStream_.getTracks().forEach(t => t.stop()); } catch (e) {}
+        faceStream_ = null;
+      }
+      const vid = document.getElementById('face-cam-video');
+      if (vid) vid.srcObject = null;
+    }
+
+    function stopPostRegFaceCam_() {
+      if (postRegFaceStream_) {
+        try { postRegFaceStream_.getTracks().forEach(t => t.stop()); } catch (e) {}
+        postRegFaceStream_ = null;
+      }
+      const vid = document.getElementById('post-reg-face-video');
+      if (vid) vid.srcObject = null;
+    }
+
+    function skipFaceEnrollAndOpenKiosk() {
+      stopPostRegFaceCam_();
+      openEmployeeKiosk();
+    }
+
+    async function openPostRegFaceEnroll() {
+      switchCard('laptop-face-enroll');
+      const statusEl = document.getElementById('post-reg-face-status');
+      const btn = document.getElementById('btn-post-reg-face');
+      const vid = document.getElementById('post-reg-face-video');
+      if (btn) btn.disabled = false;
+      if (statusEl) {
+        statusEl.style.color = 'var(--ink-muted)';
+        statusEl.innerText = 'Starting camera...';
+      }
+
+      try {
+        stopPostRegFaceCam_();
+        postRegFaceStream_ = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        if (vid) {
+          vid.srcObject = postRegFaceStream_;
+          await vid.play().catch(() => {});
+        }
+        await loadHumanEngine_();
+        if (statusEl) {
+          statusEl.style.color = 'var(--emerald)';
+          statusEl.innerText = 'Camera ready — click Register Face & Open Kiosk';
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = 'var(--crimson)';
+          statusEl.innerText = 'Camera error: ' + (err && err.message ? err.message : err);
+        }
+      }
+    }
+
+    async function completeFaceRegistrationAndOpenKiosk() {
+      const vid = document.getElementById('post-reg-face-video');
+      const statusEl = document.getElementById('post-reg-face-status');
+      const btn = document.getElementById('btn-post-reg-face');
+      if (!vid) return;
+
+      if (btn) btn.disabled = true;
+      if (statusEl) {
+        statusEl.style.color = 'var(--ink)';
+        statusEl.innerText = 'Capturing facial features...';
+      }
+
+      try {
+        const embedding = await extractHumanFaceEmbedding_(vid);
+        if (!embedding) {
+          if (statusEl) {
+            statusEl.style.color = 'var(--crimson)';
+            statusEl.innerText = 'No face detected. Align your face and try again.';
+          }
+          if (btn) btn.disabled = false;
+          return;
+        }
+
+        const descriptorJson = JSON.stringify(embedding);
+        const laptopId = getOrCreateLaptopDeviceId();
+        const routing = getEmployeeRoutingPayload();
+        const res = await fetchFreshApi({
+          action: 'SAVE_FACE_DESCRIPTOR',
+          employee_name: (localStorage.getItem('empName') || '').toUpperCase(),
+          team: (localStorage.getItem('team') || '').toUpperCase(),
+          device_id: laptopId,
+          laptop_device_id: laptopId,
+          face_descriptor: descriptorJson,
+          ...routing
+        });
+        const data = await res.json();
+        if (data.ok) {
+          try { localStorage.setItem('boundFaceLaptopId', getOrCreateLaptopDeviceId()); } catch (e) {}
+          try { localStorage.setItem('boundFaceLaptopId', getOrCreateLaptopDeviceId()); } catch (e) {}
+          showToast('Facial profile registered.', 'success');
+          stopPostRegFaceCam_();
+          openEmployeeKiosk();
+        } else {
+          if (statusEl) {
+            statusEl.style.color = 'var(--crimson)';
+            statusEl.innerText = '❌ ' + (data.error || 'Unable to register facial profile.');
+          }
+          if (btn) btn.disabled = false;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = 'var(--crimson)';
+          statusEl.innerText = '❌ Unable to complete facial enrollment.';
+        }
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function cancelQR() {
       clearInterval(qrPollingInterval);
       clearInterval(qrExpiryTimer);
       qrPollingInterval = null;
       qrExpiryTimer = null;
       expectedTargetState = null;
+      pendingFaceAction_ = null;
+      faceAutoScanDone_ = false;
+      stopFaceCamera_();
       document.getElementById('qr-section').style.display = 'none';
       document.getElementById('action-section').style.display = 'block';
     }
 
-    function generateQR(actionType) {
-      const name = (localStorage.getItem('empName') || "").toUpperCase();
-      const team = (localStorage.getItem('team') || "").toUpperCase();
-      const photoId = localStorage.getItem('profileFileId') || "";
+    async function runAutoFaceVerifyTick_() {
+      if (faceAutoScanBusy_ || faceAutoScanDone_) return;
+      const vid = document.getElementById('face-cam-video');
+      const labelEl = document.getElementById('face-detect-label');
+      if (!vid || vid.readyState < 2 || !faceStream_) return;
+
+      faceAutoScanBusy_ = true;
+      try {
+        const embedding = await extractHumanFaceEmbedding_(vid);
+        if (!embedding) {
+          if (labelEl && !faceAutoScanDone_) {
+            labelEl.innerText = 'Look at the camera — scanning automatically...';
+          }
+          return;
+        }
+
+        const actionType = pendingFaceAction_ || ((currentShiftState === 'ACTIVE') ? 'TIME_OUT' : 'TIME_IN');
+        if (labelEl) labelEl.innerText = 'Verifying facial profile...';
+
+        if (actionType === 'TIME_IN' && !localStorage.getItem('localShiftStart')) {
+          localStorage.setItem('localShiftStart', Date.now().toString());
+        }
+
+        const laptopId = getOrCreateLaptopDeviceId();
+        const boundLaptop = (localStorage.getItem('boundFaceLaptopId') || '').toUpperCase();
+        if (boundLaptop && boundLaptop !== laptopId.toUpperCase()) {
+          if (labelEl) labelEl.innerText = 'Face is registered to another laptop (' + boundLaptop + ')';
+          showToast('This face is registered to another laptop (' + boundLaptop + ').', 'error');
+          return;
+        }
+        const routing = getEmployeeRoutingPayload();
+        const res = await fetchFreshApi({
+          action: 'FACE_VERIFY',
+          target_action: actionType,
+          employee_name: (localStorage.getItem('empName') || '').toUpperCase(),
+          team: (localStorage.getItem('team') || '').toUpperCase(),
+          device_id: laptopId,
+          laptop_device_id: laptopId,
+          work_arrangement: document.getElementById('arrangement').value,
+          face_descriptor: JSON.stringify(embedding),
+          ...routing
+        });
+        const result = await res.json();
+        if (result.ok) {
+          faceAutoScanDone_ = true;
+          if (faceAutoScanTimer_) { clearInterval(faceAutoScanTimer_); faceAutoScanTimer_ = null; }
+          if (labelEl) labelEl.innerText = '✅ Face recognized & recorded!';
+          showToast(result.message || 'Facial verification confirmed.', 'success');
+          setTimeout(() => {
+            cancelQR();
+            fetchLiveStatus(false);
+          }, 500);
+        } else {
+          if (labelEl && !faceAutoScanDone_) {
+            labelEl.innerText = (result.error || 'Retrying face match...') + ' (auto-scanning)';
+          }
+        }
+      } catch (err) {
+        if (labelEl && !faceAutoScanDone_) {
+          labelEl.innerText = 'Retrying face scan...';
+        }
+      } finally {
+        faceAutoScanBusy_ = false;
+      }
+    }
+
+    async function generateQR(actionType) {
       const targetSheetId = localStorage.getItem('empTargetSheetId') || "";
       const mgrCode = localStorage.getItem('empManagerCode') || "";
-      const arrangement = document.getElementById('arrangement').value;
-      const qrTimestamp = Date.now();
-
       if (!targetSheetId && !mgrCode) {
         openSwitchManager();
         return;
       }
 
-      expectedTargetState = (actionType === 'TIME_IN') ? 'ACTIVE' : 'CHECKED_OUT';
+      pendingFaceAction_ = actionType;
+      faceAutoScanDone_ = false;
 
-      if (actionType === 'TIME_IN') {
-        localStorage.setItem('localShiftStart', qrTimestamp.toString());
-      }
-
-      const isNight = document.body.classList.contains('night-stage') ? '1' : '0';
-      const kioskPairToken = getOrCreateKioskPairToken();
-      const currentWebsite = window.location.origin + window.location.pathname;
-      const payloadUrl = `${currentWebsite}?mode=scan&action=${actionType}&name=${encodeURIComponent(name)}&team=${encodeURIComponent(team)}&arr=${encodeURIComponent(arrangement)}&photo=${encodeURIComponent(photoId)}&sheet=${encodeURIComponent(targetSheetId)}&mcode=${encodeURIComponent(mgrCode)}&ts=${qrTimestamp}&ktok=${encodeURIComponent(kioskPairToken)}&night=${isNight}`;
-      const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&margin=10&data=${encodeURIComponent(payloadUrl)}`;
-      
-      document.getElementById('qr-image').src = qrImageUrl;
-      
       const waitText = document.getElementById('qr-waiting-text');
-      waitText.innerHTML = '<div class="spinner"></div> Awaiting mobile verification...';
+      waitText.innerHTML = '<div class="spinner"></div> <span id="face-detect-label">Starting camera for automatic face recognition...</span>';
       waitText.style.color = 'var(--emerald)';
 
       const countdownEl = document.getElementById('qr-countdown-text');
-      let secondsLeft = 60;
-      countdownEl.innerText = `QR expires in ${secondsLeft}s`;
+      countdownEl.innerText = `${actionType === 'TIME_IN' ? 'Time In' : 'Time Out'} • Auto Face Recognition`;
       countdownEl.style.color = 'var(--ink-muted)';
 
       document.getElementById('action-section').style.display = 'none';
       document.getElementById('qr-section').style.display = 'block';
 
-      clearInterval(qrPollingInterval);
-      clearInterval(qrExpiryTimer);
+      try {
+        stopFaceCamera_();
+        faceStream_ = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        const vid = document.getElementById('face-cam-video');
+        if (vid) {
+          vid.srcObject = faceStream_;
+          await vid.play().catch(() => {});
+        }
+        await loadHumanEngine_();
+        const labelEl = document.getElementById('face-detect-label');
+        if (labelEl) labelEl.innerText = 'Look at the camera — scanning automatically...';
 
-      setTimeout(() => { if (expectedTargetState) fetchLiveStatus(true); }, 1000);
-      qrPollingInterval = setInterval(() => fetchLiveStatus(true), 1500);
-      qrExpiryTimer = setInterval(() => {
-        secondsLeft--;
-        if (secondsLeft <= 15 && secondsLeft > 0) {
-          countdownEl.style.color = 'var(--crimson)';
-        }
-        if (secondsLeft <= 0) {
-          cancelQR();
-        } else {
-          countdownEl.innerText = `QR expires in ${secondsLeft}s`;
-        }
-      }, 1000);
+        runAutoFaceVerifyTick_();
+        faceAutoScanTimer_ = setInterval(runAutoFaceVerifyTick_, 850);
+      } catch (err) {
+        const labelEl = document.getElementById('face-detect-label');
+        if (labelEl) labelEl.innerText = 'Camera blocked or unavailable';
+      }
     }
 
     async function verifyAndSubmit() {
