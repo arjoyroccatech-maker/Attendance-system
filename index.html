@@ -2513,18 +2513,17 @@
     </div>
 
     <!-- FACE REGISTRATION AFTER AUTH CODE -->
-    <div id="laptop-face-enroll" class="card setup-card">
+    <div id="laptop-face-enroll" class="card setup-card" style="max-width: 560px; padding: 36px 34px;">
       <div class="form-icon-header" style="background:var(--emerald-bg); color:var(--emerald);">
         <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
       </div>
       <h2>Register Your Face</h2>
-      <p>Capture your face to enroll your facial profile for attendance verification.</p>
-      <div style="position: relative; width: 100%; height: 200px; margin: 0 auto 14px auto; border-radius: 14px; overflow: hidden; background: #0F172A; border: 1.5px solid var(--border);">
-        <video id="post-reg-face-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+      <p>Position your full face comfortably inside the frame so all facial features are clearly captured.</p>
+      <div style="position: relative; width: 100%; aspect-ratio: 4 / 3; min-height: 300px; max-height: 390px; margin: 0 auto 16px auto; border-radius: 16px; overflow: hidden; background: #0F172A; border: 1.5px solid var(--border);">
+        <video id="post-reg-face-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1);"></video>
       </div>
-      <div id="post-reg-face-status" style="font-size: 13px; font-weight: 700; color: var(--ink-muted); margin-bottom: 14px; min-height: 18px;">Starting camera...</div>
+      <div id="post-reg-face-status" style="font-size: 13px; font-weight: 700; color: var(--ink-muted); margin-bottom: 16px; min-height: 18px;">Starting camera...</div>
       <button type="button" class="btn-save" id="btn-post-reg-face" onclick="completeFaceRegistrationAndOpenKiosk()">Register Face &amp; Open Kiosk</button>
-      <span class="sub-link" onclick="skipFaceEnrollAndOpenKiosk()">Skip for now</span>
     </div>
 
     <!-- EMPLOYEE WORKSPACE SHELL (Left Sidebar Dock + Kiosk / Calendar / History / Tools) -->
@@ -6041,7 +6040,7 @@
 
       try {
         stopPostRegFaceCam_();
-        postRegFaceStream_ = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        postRegFaceStream_ = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
         if (vid) {
           vid.srcObject = postRegFaceStream_;
           await vid.play().catch(() => {});
@@ -6220,7 +6219,7 @@
 
       try {
         stopFaceCamera_();
-        faceStream_ = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        faceStream_ = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
         const vid = document.getElementById('face-cam-video');
         if (vid) {
           vid.srcObject = faceStream_;
