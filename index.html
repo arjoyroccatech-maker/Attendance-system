@@ -279,6 +279,11 @@
     }
 
     /* Footer */
+    body.night-stage .clock-section {
+      background: linear-gradient(135deg, #060911 0%, #11192B 55%, #0B1220 100%) !important;
+      border-color: #2E3F5E !important;
+      box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
     body.night-stage .footer {
       color: #94A3B8;
     }
@@ -400,7 +405,7 @@
       animation: formSwapIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .card-padding { padding: 28px 44px 24px 44px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .card-padding { padding: 22px 32px 20px 32px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 14px; }
 
     /* --- PORTAL SELECTOR --- */
     .role-card { max-width: 660px; padding: 48px 42px; position: relative; }
@@ -1069,7 +1074,8 @@
     .welcome-section { display: flex; justify-content: center; align-items: center; gap: 22px; margin-bottom: 18px; }
     .welcome-divider { width: 1px; height: 64px; background-color: var(--border); }
 
-    .avatar-wrapper { position: relative; width: 78px; height: 78px; cursor: pointer; flex-shrink: 0; border-radius: 50%; transition: all 0.3s ease; }
+    .avatar-wrapper { position: relative; width: 86px; height: 86px; cursor: pointer; flex-shrink: 0; border-radius: 50%; box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.16); transition: all 0.25s ease; }
+    .avatar-wrapper:hover { transform: scale(1.03); }
     .avatar {
       width: 100%; height: 100%; background: var(--surface-recessed); border-radius: 50%;
       display: flex; justify-content: center; align-items: center;
@@ -1089,17 +1095,16 @@
     .avatar-wrapper.state-done .avatar {
       border: 3px solid #2563EB;
     }
-    .avatar svg { width: 40px; height: 40px; fill: #94A3B8; }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .avatar svg { width: 40px; height: 40px; fill: #94A3B8; margin: auto; }
+    .avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      border-radius: 50%; display: block; margin: auto;
+    }
 
     .avatar-overlay {
-      position: absolute; inset: 0; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.6); color: white;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      font-size: 10px; font-weight: 700; text-transform: uppercase;
-      opacity: 0; transition: opacity 0.2s; pointer-events: none;
+      display: none !important;
     }
-    .avatar-wrapper:hover .avatar-overlay { opacity: 1; }
 
     .camera-badge {
       position: absolute; bottom: 0; right: 0;
@@ -1143,18 +1148,21 @@
 
     .button-group { display: flex; justify-content: center; gap: 18px; margin-bottom: 16px; }
     .btn-pill {
-      flex: 1; max-width: 340px; padding: 17px 28px; border-radius: 16px;
+      flex: 1; max-width: 100%; padding: 18px 28px; border-radius: 16px;
       display: flex; align-items: center; justify-content: center; gap: 14px;
-      font-size: 20px; font-weight: 700; color: white; border: none; cursor: pointer;
+      font-size: 19px; font-weight: 800; letter-spacing: -0.2px; color: white; border: none; cursor: pointer;
       font-family: 'Inter', sans-serif;
-      transition: transform 0.12s ease, box-shadow 0.2s ease;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease;
     }
-    .btn-pill:active { transform: scale(0.98); }
-    .btn-pill svg { width: 26px; height: 26px; fill: white; }
-    .btn-divider { width: 1px; height: 26px; background: rgba(255,255,255,0.3); }
+    .btn-pill:hover { transform: translateY(-2px); filter: brightness(1.03); }
+    .btn-pill:active { transform: scale(0.985); }
+    .btn-pill svg { width: 25px; height: 25px; fill: white; }
+    .btn-divider { width: 1.5px; height: 24px; background: rgba(255,255,255,0.34); border-radius: 2px; }
     
-    .bg-green { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 10px 24px -4px rgba(5, 150, 105, 0.35); }
-    .bg-red { background: linear-gradient(135deg, #EF4444, #DC2626); box-shadow: 0 10px 24px -4px rgba(220, 38, 38, 0.32); }
+    .bg-green { background: linear-gradient(135deg, #10B981 0%, #047857 100%); box-shadow: 0 14px 28px -6px rgba(5, 150, 105, 0.42), 0 4px 10px -2px rgba(5, 150, 105, 0.2); }
+    .bg-green:hover { box-shadow: 0 18px 34px -6px rgba(5, 150, 105, 0.50), 0 6px 14px -2px rgba(5, 150, 105, 0.25); }
+    .bg-red { background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%); box-shadow: 0 14px 28px -6px rgba(225, 29, 72, 0.38), 0 4px 10px -2px rgba(225, 29, 72, 0.2); }
+    .bg-red:hover { box-shadow: 0 18px 34px -6px rgba(225, 29, 72, 0.46), 0 6px 14px -2px rgba(225, 29, 72, 0.25); }
 
     .otp-fallback-link { font-size: 13px; color: var(--ink-muted); font-weight: 600; cursor: pointer; display: inline-block; margin-top: 6px; }
     .otp-fallback-link:hover { color: var(--ink); text-decoration: underline; }
@@ -1181,7 +1189,7 @@
     #otp-status-msg, #switch-mgr-status { font-size: 13px; font-weight: 600; margin-top: 10px; min-height: 18px; }
 
     .status-bar { border-top: 1.5px solid var(--border); display: flex; background: var(--surface-recessed); }
-    .status-col { flex: 1; padding: 18px 28px; display: flex; align-items: center; gap: 14px; text-align: left; }
+    .status-col { flex: 1; padding: 22px 30px; display: flex; align-items: center; gap: 14px; text-align: left; }
     .status-col:first-child { border-right: 1.5px solid var(--border); }
     .status-icon-box {
       width: 40px; height: 40px; border-radius: 11px;
@@ -1346,9 +1354,13 @@
       width: 100%;
       min-width: 0;
     }
-    .emp-main-stage > .card,
-    .emp-sub-panel {
-      min-height: 540px;
+    .emp-main-stage > #laptop-kiosk {
+      min-height: auto;
+      overflow: hidden;
+      box-shadow: 0 24px 52px -12px rgba(15, 23, 42, 0.13), 0 4px 14px -2px rgba(15, 23, 42, 0.06);
+    }
+    .emp-main-stage > .emp-sub-panel {
+      min-height: 500px;
       overflow: hidden;
     }
     .emp-main-stage > #laptop-kiosk.active-card {
@@ -1652,6 +1664,60 @@
 
 
     /* =========================================================================
+       PREMIUM LIVE FACE DETECTION BOX OVERLAY (Register & Time In/Out Scan)
+       ========================================================================= */
+    .face-overlay-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .face-reticle-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 4;
+      font-family: 'Inter', sans-serif;
+    }
+    .face-hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .face-hud-pill .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38BDF8;
+      box-shadow: 0 0 8px #38BDF8;
+    }
+    .face-hud-pill.locked .hud-dot {
+      background: #10B981;
+      box-shadow: 0 0 8px #10B981;
+    }
+    .face-hud-pill.locked {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #A7F3D0;
+    }
+
+    /* =========================================================================
        KIOSK-GRADE TOAST NOTIFICATIONS & CONFIRM MODAL (Replaces alert/confirm)
        ========================================================================= */
     .kiosk-toast-stack {
@@ -1767,6 +1833,37 @@
       line-height: 1.5;
       margin: 0 0 22px 0;
     }
+    @keyframes tomAiPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+    .tom-animated-logo {
+      width: 34px;
+      height: 34px;
+      padding: 3px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      background: #FFFFFF;
+      animation: tomAiPulse 2.6s ease-in-out infinite;
+    }
+    .tom-animated-logo.fab-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border-color: rgba(255, 255, 255, 0.35);
+      animation: none;
+    }
+    .tom-ai-gif {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .kiosk-confirm-actions {
       display: flex;
       justify-content: flex-end;
@@ -1780,6 +1877,50 @@
 
   <!-- KIOSK TOAST STACK & CONFIRM MODAL -->
   <div id="kiosk-toast-stack" class="kiosk-toast-stack" aria-live="polite"></div>
+
+  <!-- SWITCH MANAGER PD-XXXX MODAL FORM (Blurred Background Matching OTP & Face Scan Modals) -->
+  <div id="switch-mgr-modal" class="kiosk-confirm-backdrop" role="dialog" aria-modal="true">
+    <div class="kiosk-confirm-box" style="max-width: 420px; text-align: center;">
+      <h3 class="kiosk-confirm-title" style="text-align: center; margin-bottom: 4px;">Manager Workspace (PD-XXXX)</h3>
+      <p class="kiosk-confirm-msg" id="switch-mgr-info" style="text-align: center; margin-bottom: 16px;">Enter your manager's PD-XXXX code to route all attendance logs to their spreadsheet.</p>
+      <input type="text" id="newMgrCodeInput" placeholder="PD-XXXX" maxlength="12" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') submitSwitchManager()" style="width: 100%; padding: 12px 14px; font-size: 18px; font-weight: 800; text-align: center; letter-spacing: 2px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-recessed); color: var(--ink); margin-bottom: 12px; font-family: 'Inter', sans-serif; text-transform: uppercase;">
+      <button type="button" class="btn-save" id="btn-switch-mgr" onclick="submitSwitchManager()">Save Manager Code</button>
+      <div id="switch-mgr-status" style="font-size: 13px; font-weight: 600; margin-top: 10px; min-height: 18px;"></div>
+      <div class="kiosk-confirm-actions" style="justify-content: center; margin-top: 8px;">
+        <button type="button" class="btn-kiosk-sm" onclick="cancelSwitchManager()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL OTP MODAL FORM (Blurred Background Matching Face Scan Modal) -->
+  <div id="otp-scan-modal" class="kiosk-confirm-backdrop" role="dialog" aria-modal="true">
+    <div class="kiosk-confirm-box" style="max-width: 420px; text-align: center;">
+      <h3 class="kiosk-confirm-title" style="text-align: center; margin-bottom: 4px;">Email Verification</h3>
+      <p class="kiosk-confirm-msg" id="otp-info-text" style="text-align: center; margin-bottom: 16px;">Sending 6-digit code to your registered email...</p>
+      <input type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="6" id="otp-code-input" placeholder="000000" disabled style="width: 100%; padding: 12px; font-size: 24px; font-weight: 700; text-align: center; letter-spacing: 6px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-recessed); color: var(--ink); margin-bottom: 12px; font-family: 'Inter', sans-serif;">
+      <button type="button" class="btn-save" id="otp-verify-btn" onclick="submitEmailOTP()" disabled>Verify OTP</button>
+      <div id="otp-status-msg" style="font-size: 13px; font-weight: 600; margin-top: 10px; min-height: 18px;"></div>
+      <div class="kiosk-confirm-actions" style="justify-content: center; margin-top: 8px;">
+        <button type="button" class="btn-kiosk-sm" onclick="cancelOTP()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FACE SCAN MODAL FORM (Blurred Background Like Confirmation Dialog) -->
+  <div id="face-scan-modal" class="kiosk-confirm-backdrop" role="dialog" aria-modal="true">
+    <div class="kiosk-confirm-box" style="max-width: 440px; text-align: center;">
+      <h3 class="kiosk-confirm-title" id="face-scan-modal-title" style="text-align: center; margin-bottom: 4px;">Face Scan Verification</h3>
+      <p class="kiosk-confirm-msg" id="qr-countdown-text" style="text-align: center; margin-bottom: 14px;">Time In • Auto Face Recognition</p>
+      <div id="face-video-wrap" style="position: relative; width: 100%; height: 240px; margin: 0 auto 12px auto; border-radius: 16px; overflow: hidden; background: #0F172A; border: 1.5px solid var(--border);">
+        <video id="face-cam-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+        <canvas id="face-cam-canvas" class="face-overlay-canvas"></canvas>
+      </div>
+      <div class="qr-waiting" id="qr-waiting-text" style="margin-top: 6px; margin-bottom: 14px;"><div class="spinner"></div> <span id="face-detect-label">Scanning face automatically...</span></div>
+      <div class="kiosk-confirm-actions" style="justify-content: center;">
+        <button type="button" class="btn-kiosk-sm" onclick="cancelQR()">Cancel</button>
+      </div>
+    </div>
+  </div>
 
   <div id="kiosk-confirm-backdrop" class="kiosk-confirm-backdrop" role="dialog" aria-modal="true">
     <div class="kiosk-confirm-box">
@@ -2078,24 +2219,28 @@
 
       <!-- Compact Pop-Up AI Chat Box inside Insights Tab -->
       <div id="insights-ai-popup-wrap" style="position:fixed; right:24px; bottom:24px; z-index:80; display:none; flex-direction:column; align-items:flex-end; gap:10px;">
-        <div id="insights-ai-popup-panel" style="display:none; width:360px; max-width:calc(100vw - 36px); background:var(--surface); border:1.5px solid var(--border); border-radius:18px; box-shadow:0 20px 44px -10px rgba(15,23,42,0.28); overflow:hidden; text-align:left;">
-          <div style="padding:12px 14px; background:var(--surface-recessed); border-bottom:1.5px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <div style="font-size:13.5px; font-weight:800; color:var(--ink);">AI Attendance Assistant</div>
-              <div style="font-size:11px; color:var(--ink-muted);">Ask about absences, dates, months, or shift data</div>
+        <div id="insights-ai-popup-panel" style="display:none; width:392px; max-width:calc(100vw - 36px); background:var(--surface); border:1.5px solid var(--border); border-radius:20px; box-shadow:0 24px 52px -12px rgba(15,23,42,0.34); overflow:hidden; text-align:left;">
+          <div style="padding:12px 14px; background:var(--surface-recessed); border-bottom:1.5px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+              <span class="tom-animated-logo" aria-hidden="true"><img src="data:image/jpeg;base64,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" alt="Tom Chatbot" style="width:100%; height:100%; object-fit:contain; display:block; border-radius:8px;"></span>
+              <div style="min-width:0;">
+                <div id="tom-header-title" style="font-size:13.5px; font-weight:800; color:var(--ink); line-height:1.25;">Tom • AI Assistant</div>
+                
+              </div>
             </div>
-            <button type="button" onclick="toggleInsightsAiPopup(false)" style="background:none; border:none; font-size:18px; font-weight:800; color:var(--ink-muted); cursor:pointer; line-height:1;">×</button>
+            <button type="button" onclick="toggleInsightsAiPopup(false)" style="background:none; border:none; font-size:18px; font-weight:800; color:var(--ink-muted); cursor:pointer; line-height:1; flex-shrink:0;">×</button>
           </div>
-          <div id="insights-ai-chat-log" style="padding:12px 14px; max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; font-size:12.5px; line-height:1.45;">
-            <div style="padding:9px 11px; border-radius:12px; background:var(--surface-recessed); color:var(--ink);">Ask who was absent on a date or month, or ask anything about your attendance records.</div>
+          <div id="insights-ai-chat-log" style="padding:12px 14px; max-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; font-size:12.5px; line-height:1.45;">
+            <div style="padding:9px 11px; border-radius:12px; background:var(--surface-recessed); color:var(--ink);">Hey, I'm Tom. Ask me about attendance, shifts, or team logs.</div>
           </div>
           <form onsubmit="handleInsightsPopupSubmit(event)" style="padding:10px 12px; border-top:1px solid var(--border-subtle); display:flex; gap:8px;">
-            <input type="text" id="insightsAiChatInput" class="kiosk-input" style="flex:1; min-width:0; min-height:36px; padding:6px 10px; font-size:12.5px;" placeholder="Ask about absences or shifts..." autocomplete="off">
+            <input type="text" id="insightsAiChatInput" class="kiosk-input" style="flex:1; min-width:0; min-height:36px; padding:6px 10px; font-size:12.5px;" placeholder="Ask Tom about attendance..." autocomplete="off">
             <button type="submit" class="btn-export-xlsx" id="btn-insights-ai-send" style="min-height:36px; padding:6px 12px; font-size:12px;">Send</button>
           </form>
         </div>
-        <button type="button" id="btn-insights-ai-fab" onclick="toggleInsightsAiPopup()" class="btn-export-xlsx" style="border-radius:999px; padding:10px 16px; font-size:13px;">
-          <span>AI Chat</span>
+        <button type="button" id="btn-insights-ai-fab" onclick="toggleInsightsAiPopup()" class="btn-export-xlsx" style="border-radius:999px; padding:6px 14px; font-size:13px; gap:8px;">
+          <span style="width:22px; height:22px; border-radius:999px; background:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;"><img src="data:image/jpeg;base64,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" alt="Tom Chatbot" style="width:100%; height:100%; object-fit:contain; display:block;"></span>
+          <span>Ask Tom</span>
         </button>
       </div>
 
@@ -2155,7 +2300,7 @@
             <tr>
               <th>Employee</th>
               <th>Contact (SMS & Email)</th>
-              <th>Station Token</th>
+              <th>Mobile Token</th>
               <th>Status</th>
               <th>Controls</th>
             </tr>
@@ -2323,7 +2468,7 @@
           </div>
           <div class="role-title">EMPLOYEE</div>
           <div class="role-desc">Time In, Time Out & personal QR verification</div>
-          <div class="role-status-pill" id="emp-role-pill">New Setup</div>
+          <div class="role-status-pill" id="emp-role-pill">New Setup • Already registered?</div>
         </button>
 
         <button type="button" class="role-btn manager-role" id="role-card-manager" onclick="selectManagerRole()" style="display: none;">
@@ -2344,11 +2489,14 @@
       </div>
       <h2>Employee Login</h2>
       <p id="emp-login-subtitle">Enter your 4-digit Authentication Code to open your kiosk.</p>
-      <label style="text-align:center;">Your 4-Digit Auth Code</label>
+      <label style="text-align:center;">Your 4-Digit Login Code</label>
       <input type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="4" id="empLoginCode" class="masked-input" placeholder="••••" style="text-align: center; font-size: 28px; letter-spacing: 8px;" onkeydown="if(event.key==='Enter') submitEmployeeLogin()">
       <button class="btn-save" id="btn-emp-unlock" onclick="submitEmployeeLogin()" style="display:inline-flex; align-items:center; justify-content:center; gap:10px;">Unlock Kiosk</button>
       <div id="emp-login-error" style="color:var(--crimson); font-size:13px; font-weight:600; margin-top:12px; min-height:18px;"></div>
-      <span class="sub-link" onclick="showRoleSelector()">← Back to Portal Selection</span>
+      <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+        <span class="sub-link" style="margin-top:0; color:var(--blue); font-weight:700;" onclick="switchCard('employee-recover')">Already registered? Restore existing kiosk</span>
+        <span class="sub-link" style="margin-top:0;" onclick="showRoleSelector()">← Back to Portal Selection</span>
+      </div>
     </div>
 
     <!-- MANAGER STEP 1: REGISTRATION FORM (Auto-Creates Dedicated Spreadsheet) -->
@@ -2465,22 +2613,21 @@
       <input type="email" id="empEmail" placeholder="e.g. john.doe@company.com" autocomplete="off">
       <button class="btn-save" id="btn-register-laptop" onclick="registerLaptop()">Secure Device & Continue</button>
       <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+        <span class="sub-link" style="margin-top:0; color:var(--blue); font-weight:700;" onclick="switchCard('employee-recover')">Already registered? Restore existing kiosk</span>
         <span class="sub-link" style="margin-top:0;" onclick="showRoleSelector()">← Back to Portal Selection</span>
       </div>
     </div>
 
-    <!-- EMPLOYEE KIOSK RECOVERY -->
+    <!-- EMPLOYEE KIOSK RECOVERY (Email + 4-Digit Auth Code Only) -->
     <div id="employee-recover" class="card setup-card">
       <div class="form-icon-header" style="background:var(--blue-bg); color:var(--blue);">
         <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
       </div>
       <h2>Restore Existing Kiosk</h2>
-      <p>Enter your registered Work Email and 4-digit PIN to restore your profile and photo.</p>
-      <label>Manager Code (e.g. PD-1234)</label>
-      <input type="text" id="recMgrCode" class="uppercase-field" placeholder="PD-XXXX" autocomplete="off" oninput="this.value = this.value.toUpperCase()">
+      <p>Enter your registered Work Email and 4-digit Auth Code to restore your kiosk.</p>
       <label>Registered Work Email</label>
       <input type="email" id="recEmail" placeholder="e.g. john.doe@company.com" autocomplete="email">
-      <label>Your 4-Digit Auth PIN</label>
+      <label>Your 4-Digit Auth Code</label>
       <input type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="4" id="recPin" class="masked-input" placeholder="••••" style="text-align: center; font-size: 24px; letter-spacing: 8px;" onkeydown="if(event.key==='Enter') submitKioskRecovery()">
       <button class="btn-save" id="btn-recover-kiosk" onclick="submitKioskRecovery()">Restore My Kiosk</button>
       <span class="sub-link" onclick="switchCard('laptop-setup')">← Back to New Device Setup</span>
@@ -2506,24 +2653,24 @@
         <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
       </div>
       <h2>Registration Complete</h2>
-      <p>Save your 4-digit Authentication Code to unlock your kiosk.</p>
+      <p>Save your 4-digit Login Code to unlock your kiosk.</p>
       <div id="auth-code-display">0000</div>
       <p style="color: var(--crimson); font-weight: 600; font-size: 13px;">⚠️ Write this down or keep it private.</p>
       <button class="btn-save" onclick="openPostRegFaceEnroll()">I Have Saved It, Continue</button>
     </div>
 
     <!-- FACE REGISTRATION AFTER AUTH CODE -->
-    <div id="laptop-face-enroll" class="card setup-card" style="max-width: 560px; padding: 36px 34px;">
-      <div class="form-icon-header" style="background:var(--emerald-bg); color:var(--emerald);">
-        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    <div id="laptop-face-enroll" class="card setup-card" style="max-width: 440px; padding: 24px 28px;">
+      <div class="form-icon-header" style="width:46px; height:46px; margin: 0 auto 10px auto; background:var(--emerald-bg); color:var(--emerald);">
+        <svg viewBox="0 0 24 24" style="width:24px; height:24px;"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
       </div>
-      <h2>Register Your Face</h2>
-      <p>Position your full face comfortably inside the frame so all facial features are clearly captured.</p>
-      <div style="position: relative; width: 100%; aspect-ratio: 4 / 3; min-height: 300px; max-height: 390px; margin: 0 auto 16px auto; border-radius: 16px; overflow: hidden; background: #0F172A; border: 1.5px solid var(--border);">
-        <video id="post-reg-face-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1);"></video>
+      <h2 style="font-size:21px; margin-bottom:4px;">Register Your Face</h2>
+      <p style="font-size:13px; margin-bottom:14px;">Position your full face comfortably inside the frame so all facial features are clearly captured.</p>
+      <div style="position: relative; width: 290px; max-width: 100%; height: 290px; margin: 0 auto 14px auto; border-radius: 18px; overflow: hidden; background: #0F172A; border: 1.5px solid var(--border);">
+        <video id="post-reg-face-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
       </div>
-      <div id="post-reg-face-status" style="font-size: 13px; font-weight: 700; color: var(--ink-muted); margin-bottom: 16px; min-height: 18px;">Starting camera...</div>
-      <button type="button" class="btn-save" id="btn-post-reg-face" onclick="completeFaceRegistrationAndOpenKiosk()">Register Face &amp; Open Kiosk</button>
+      <div id="post-reg-face-status" style="font-size: 12.5px; font-weight: 700; color: var(--ink-muted); margin-bottom: 12px; min-height: 16px;">Starting camera...</div>
+      <button type="button" class="btn-save" id="btn-post-reg-face" style="padding: 14px 18px;" onclick="completeFaceRegistrationAndOpenKiosk()">Register Face &amp; Open Kiosk</button>
     </div>
 
     <!-- EMPLOYEE WORKSPACE SHELL (Left Sidebar Dock + Kiosk / Calendar / History / Tools) -->
@@ -2559,94 +2706,89 @@
 
       <!-- Right Main Stage -->
       <div class="emp-main-stage">
-        <div id="laptop-kiosk" class="card" style="max-width: 100%; margin: 0;">
-      <div class="card-padding">
+        <div id="laptop-kiosk" class="card" style="max-width: 100%; margin: 0; min-height: 452px;">
+      <div class="card-padding" style="padding: 24px 32px 24px 32px; gap: 16px; justify-content: space-between; align-items: stretch; flex: 1;">
         
         <input type="file" id="photo-upload-input" accept="image/*" style="display: none;" onchange="handlePhotoSelected(event)">
 
-        <div class="welcome-section">
-          <div class="avatar-wrapper" id="kiosk-avatar-wrapper" onclick="triggerPhotoUpload()" title="Click to add or change profile photo">
-            <div class="avatar">
-              <svg id="default-avatar-svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-              <img id="profile-photo-img" src="" alt="Profile Photo" onerror="handleImageError()">
+        <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: stretch; width: 100%;">
+          <div class="welcome-section" style="margin-bottom: 0; width: 100%; justify-content: flex-start; padding: 14px 18px; border-radius: 16px; background: var(--surface-recessed); border: 1.5px solid var(--border);">
+            <div class="avatar-wrapper" id="kiosk-avatar-wrapper" onclick="triggerPhotoUpload()" title="Click to add or change profile photo">
+              <div class="avatar">
+                <svg id="default-avatar-svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                <img id="profile-photo-img" src="" alt="Profile Photo" onerror="handleImageError()">
+              </div>
+              <div class="avatar-overlay" id="avatar-overlay-text">Add Photo</div>
+              <div class="camera-badge">
+                <svg viewBox="0 0 24 24"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </div>
+              <div class="avatar-loading" id="avatar-loading-spinner">
+                <div class="spinner" style="border-top-color:var(--ink);"></div>
+              </div>
             </div>
-            <div class="avatar-overlay" id="avatar-overlay-text">Add Photo</div>
-            <div class="camera-badge">
-              <svg viewBox="0 0 24 24"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-            </div>
-            <div class="avatar-loading" id="avatar-loading-spinner">
-              <div class="spinner" style="border-top-color:var(--ink);"></div>
+
+            <div class="welcome-divider"></div>
+
+            <div class="welcome-text" style="flex: 1; min-width: 0;">
+              <span class="small" style="font-size: 13px;">Welcome back,</span><br>
+              <span class="name" id="kiosk-name" style="font-size: 21px; letter-spacing: -0.4px;">EMPLOYEE NAME</span>
+              <div class="kiosk-meta-row" style="margin-top: 7px;">
+                <span class="photo-action-hint" id="photo-action-hint" onclick="triggerPhotoUpload()">+ Add Profile Photo</span>
+                <button type="button" class="mgr-pill-btn" id="kiosk-mgr-badge" onclick="openSwitchManager()" title="Click to view or change your saved Manager PD Code">
+                  MGR: SET PD-XXXX
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="welcome-divider"></div>
-
-          <div class="welcome-text">
-            <span class="small">Welcome back,</span><br>
-            <span class="name" id="kiosk-name">EMPLOYEE NAME</span>
-            <div class="kiosk-meta-row">
-              <span class="photo-action-hint" id="photo-action-hint" onclick="triggerPhotoUpload()">+ Add Profile Photo</span>
-              <button type="button" class="mgr-pill-btn" id="kiosk-mgr-badge" onclick="openSwitchManager()" title="Click to view or change your saved Manager PD Code">
-                MGR: SET PD-XXXX
-              </button>
-            </div>
+          <div class="clock-section" style="margin-bottom: 0; padding: 14px 18px; border-radius: 16px; background: linear-gradient(135deg, #0B1120 0%, #172033 55%, #0F172A 100%); border: 1.5px solid #28364E; box-shadow: 0 12px 24px -8px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.10); width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+            <div class="time-display" id="time-display" style="font-size: 44px; letter-spacing: -1.5px; color: #F8FAFC; display: inline-flex; align-items: baseline; justify-content: center;">00:00 <span style="font-size: 15px; font-weight: 800; color: #94A3B8; margin-left: 5px;">AM</span></div>
+            <div class="date-display" id="date-display" style="margin-top: 4px; font-size: 13px; color: #94A3B8;">Mon, Jan 1, 2024</div>
           </div>
         </div>
 
-        <div class="clock-section">
-          <div class="time-display" id="time-display">00:00 <span>AM</span></div>
-          <div class="date-display" id="date-display">Mon, Jan 1, 2024</div>
+        <!-- Rounded-Rectangle Work Mode Switcher (Onsite vs Work From Home) -->
+        <div id="quick-mode-bar" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; padding: 6px; border-radius: 14px; background: var(--surface-recessed); border: 1.5px solid var(--border);">
+          <button type="button" id="btn-mode-onsite" onclick="setWorkArrangementQuick('Onsite')" style="padding: 11px 16px; border-radius: 12px; border: 1.5px solid #0F172A; background: #0F172A; color: #FFFFFF; font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: all 0.14s ease; display: inline-flex; align-items: center; justify-content: center; gap: 7px;">
+            <svg viewBox="0 0 24 24" style="width: 15px; height: 15px; fill: currentColor; flex-shrink: 0;"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>
+            <span>Onsite</span>
+          </button>
+          <button type="button" id="btn-mode-wfh" onclick="setWorkArrangementQuick('Work From Home')" style="padding: 11px 16px; border-radius: 12px; border: 1.5px solid transparent; background: transparent; color: var(--ink-secondary); font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: all 0.14s ease; display: inline-flex; align-items: center; justify-content: center; gap: 7px;">
+            <svg viewBox="0 0 24 24" style="width: 15px; height: 15px; fill: currentColor; flex-shrink: 0;"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>Work From Home</span>
+          </button>
         </div>
 
         <!-- Central Loading State -->
         <div id="kiosk-loading"><div class="spinner-large"></div></div>
 
         <!-- Action Buttons -->
-        <div id="action-section" style="display: none;">
-          <div class="button-group">
-            <button id="btn-time-in" class="btn-pill bg-green" onclick="generateQR('TIME_IN')">
-              <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+        <div id="action-section" style="display: none; width: 100%;">
+          <div class="button-group" style="margin-bottom: 12px; gap: 14px; align-items: center; justify-content: center;">
+            <button id="btn-time-in" class="btn-pill bg-green" style="max-width: 100%; width: 100%; padding: 16px 24px; border-radius: 14px; font-size: 18px;" onclick="generateQR('TIME_IN')">
+              <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: #FFFFFF;"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
               <div class="btn-divider"></div>
-              Time In
+              <span>Time In</span>
             </button>
-            <button id="btn-time-out" class="btn-pill bg-red" onclick="generateQR('TIME_OUT')" style="display: none;">
-              <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+            <button id="btn-time-out" class="btn-pill bg-red" style="max-width: 100%; width: 100%; padding: 16px 24px; border-radius: 14px; font-size: 18px; display: none;" onclick="generateQR('TIME_OUT')">
+              <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: #FFFFFF;"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
               <div class="btn-divider"></div>
-              Time Out
+              <span>Time Out</span>
             </button>
           </div>
-          <span class="otp-fallback-link" onclick="startEmailOTP()">Use Email OTP</span>
+          <span class="otp-fallback-link" id="email-otp-link" style="margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 700;" onclick="startEmailOTP()">
+            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; fill: currentColor; flex-shrink: 0;"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            <span>Use Email OTP</span>
+          </span>
         </div>
 
-        <!-- Switch Manager PD-XXXX Inline Panel -->
-        <div id="switch-mgr-section">
-          <h3>Manager Workspace (PD-XXXX)</h3>
-          <p id="switch-mgr-info">Enter your manager's PD-XXXX code to route all attendance logs to their spreadsheet.</p>
-          <input type="text" id="newMgrCodeInput" placeholder="PD-XXXX" maxlength="12" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') submitSwitchManager()">
-          <button class="btn-save" id="btn-switch-mgr" onclick="submitSwitchManager()">Save Manager Code</button>
-          <div id="switch-mgr-status"></div>
-          <span class="cancel-link" onclick="cancelSwitchManager()">Cancel</span>
-        </div>
+        <!-- Switch Manager PD-XXXX now opens in its own separate blurred modal (#switch-mgr-modal) -->
+        <div id="switch-mgr-section" style="display:none;"></div>
 
-        <!-- Email OTP Section -->
-        <div id="otp-section">
-          <h3>Email Verification</h3>
-          <p id="otp-info-text">Sending 6-digit code to your registered email...</p>
-          <input type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="6" id="otp-code-input" placeholder="000000" disabled>
-          <button class="btn-save" id="otp-verify-btn" onclick="submitEmailOTP()" disabled>Verify OTP</button>
-          <div id="otp-status-msg"></div>
-          <span class="cancel-link" onclick="cancelOTP()">Cancel</span>
-        </div>
+        <!-- Email OTP now opens in its own separate blurred modal (#otp-scan-modal) -->
+        <div id="otp-section" style="display:none;"></div>
 
-        <!-- Face Recognition Verification Display (Auto-Recognizes Without Clicking Verify) -->
-        <div id="qr-section" style="display: none; max-width: 340px; margin: 0 auto;">
-          <div id="face-video-wrap" style="position: relative; width: 260px; height: 195px; margin: 4px auto; border-radius: 16px; overflow: hidden; background: #0F172A; border: 1.5px solid var(--border);">
-            <video id="face-cam-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
-          </div>
-          <div class="qr-waiting" id="qr-waiting-text"><div class="spinner"></div> <span id="face-detect-label">Scanning face automatically...</span></div>
-          <div class="qr-countdown" id="qr-countdown-text">Face recognition active</div>
-          <span class="cancel-link" onclick="cancelQR()">Cancel</span>
-        </div>
+        <div id="qr-section" style="display: none;"></div>
 
 
       </div>
@@ -2840,6 +2982,7 @@
       localStorage.setItem('kioskNightStage', nextState ? '1' : '0');
       applyNightStage(nextState);
       refreshInsightsUserBubblesTheme_(nextState);
+      syncWorkModeButtons_();
       if (document.getElementById('deck-view-insights') && document.getElementById('deck-view-insights').classList.contains('active')) {
         renderManagerInsights();
       }
@@ -3203,15 +3346,11 @@
           ...routing
         });
         const data = await res.json();
-        const errStr = String(data.error || "").toLowerCase();
-        const isOrphaned = Boolean(data.accountRemoved) ||
-          (!data.ok && /not found|no manager|invalid manager|does not exist|deleted|removed|missing|unable to access|cannot open spreadsheet/i.test(errStr));
-
-        if (isOrphaned) {
+        if (data && data.accountRemoved === true) {
           cachedEmployeeRecords = [];
           cachedEmployeeLinks = [];
           resetLocalEmployeeWorkstation();
-          showToast("Your manager's workspace was removed. Your account and login data have been cleared.");
+          showToast("Your account was removed from the workspace. Please register again.", "warn");
           return true;
         }
       } catch (e) {}
@@ -3263,6 +3402,19 @@
         return;
       }
 
+      const currentLapId = getOrCreateLaptopDeviceId();
+      const boundLapId = (localStorage.getItem('empBoundLaptopId') || '').trim().toUpperCase();
+      if (boundLapId && boundLapId !== currentLapId.toUpperCase()) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = 'Unlock Kiosk';
+        }
+        codeInput.disabled = false;
+        errEl.innerText = "This employee account is registered to another laptop (" + boundLapId + ").";
+        codeInput.value = "";
+        return;
+      }
+
       if (enteredCode !== savedCode) {
         if (btn) {
           btn.disabled = false;
@@ -3273,6 +3425,10 @@
         codeInput.value = "";
         codeInput.focus();
         return;
+      }
+
+      if (!boundLapId) {
+        try { localStorage.setItem('empBoundLaptopId', currentLapId); } catch (e) {}
       }
 
       if (btn) {
@@ -3291,27 +3447,27 @@
     }
 
     async function submitKioskRecovery() {
-      const mgrCode = document.getElementById('recMgrCode').value.trim().toUpperCase();
       const email = document.getElementById('recEmail').value.trim().toLowerCase();
       const pin = document.getElementById('recPin').value.trim();
       const btn = document.getElementById('btn-recover-kiosk');
 
       if (!email || email.indexOf("@") < 1) return showToast("Please enter your registered Work Email.");
-      if (!pin || pin.length !== 4) return showToast("Please enter your 4-digit Auth PIN.");
+      if (!pin || pin.length !== 4) return showToast("Please enter your 4-digit Auth Code.");
 
       btn.disabled = true;
       btn.innerText = "Restoring Kiosk...";
 
       try {
+        const lapId = getOrCreateLaptopDeviceId();
         const res = await fetch(`${GOOGLE_URL}?_t=${Date.now()}`, {
           method: 'POST',
           cache: 'no-store',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: "RECOVER_MEMBER",
-            manager_code: mgrCode,
             email: email,
-            auth_pin: pin
+            auth_pin: pin,
+            laptop_device_id: lapId
           })
         });
         const data = await res.json();
@@ -3320,8 +3476,10 @@
           localStorage.setItem('team', data.member.team.toUpperCase());
           localStorage.setItem('empEmail', data.member.email.toLowerCase());
           localStorage.setItem('authCode', data.member.authPin);
-          localStorage.setItem('empManagerCode', data.managerCode || mgrCode);
-          localStorage.setItem('empTargetSheetId', data.targetSheetId || "");
+          if (data.managerCode) localStorage.setItem('empManagerCode', data.managerCode);
+          if (data.targetSheetId) localStorage.setItem('empTargetSheetId', data.targetSheetId);
+          if (data.boundDeviceId) localStorage.setItem('empBoundLaptopId', data.boundDeviceId);
+          else localStorage.setItem('empBoundLaptopId', lapId);
           if (data.member.fileId) localStorage.setItem('profileFileId', data.member.fileId);
           if (data.profileDataUrl) localStorage.setItem('profileDataUrl', data.profileDataUrl);
 
@@ -3395,10 +3553,8 @@
 
     function openSwitchManager() {
       const currentCode = (localStorage.getItem('empManagerCode') || "").toUpperCase();
-      document.getElementById('action-section').style.display = 'none';
-      document.getElementById('otp-section').style.display = 'none';
-      document.getElementById('qr-section').style.display = 'none';
-      document.getElementById('switch-mgr-section').style.display = 'block';
+      const switchModal = document.getElementById('switch-mgr-modal');
+      if (switchModal) switchModal.classList.add('open');
 
       document.getElementById('switch-mgr-info').innerText = currentCode
         ? `Current Manager Code: ${currentCode}. Enter a new PD-XXXX code below to switch workspaces.`
@@ -3413,7 +3569,8 @@
     }
 
     function cancelSwitchManager() {
-      document.getElementById('switch-mgr-section').style.display = 'none';
+      const switchModal = document.getElementById('switch-mgr-modal');
+      if (switchModal) switchModal.classList.remove('open');
       document.getElementById('action-section').style.display = 'block';
     }
 
@@ -3458,7 +3615,8 @@
           statusEl.style.color = "var(--emerald)";
           statusEl.innerText = "✅ " + result.message;
           setTimeout(() => {
-            document.getElementById('switch-mgr-section').style.display = 'none';
+            const switchModal = document.getElementById('switch-mgr-modal');
+            if (switchModal) switchModal.classList.remove('open');
             fetchLiveStatus(false);
           }, 1000);
         } else {
@@ -5254,16 +5412,14 @@
 
     // --- EMAIL OTP FALLBACK LOGIC ---
     async function startEmailOTP() {
-      const actionSection = document.getElementById('action-section');
-      const otpSection = document.getElementById('otp-section');
+      const otpModal = document.getElementById('otp-scan-modal');
       const infoText = document.getElementById('otp-info-text');
       const otpInput = document.getElementById('otp-code-input');
       const verifyBtn = document.getElementById('otp-verify-btn');
       const statusMsg = document.getElementById('otp-status-msg');
 
-      actionSection.style.display = 'none';
       document.getElementById('switch-mgr-section').style.display = 'none';
-      otpSection.style.display = 'block';
+      if (otpModal) otpModal.classList.add('open');
       infoText.innerText = "Sending 6-digit code to your registered email...";
       otpInput.value = "";
       otpInput.disabled = true;
@@ -5303,7 +5459,8 @@
     }
 
     function cancelOTP() {
-      document.getElementById('otp-section').style.display = 'none';
+      const otpModal = document.getElementById('otp-scan-modal');
+      if (otpModal) otpModal.classList.remove('open');
       document.getElementById('action-section').style.display = 'block';
     }
 
@@ -5349,7 +5506,8 @@
           statusMsg.style.color = "var(--emerald)";
           statusMsg.innerText = "✅ " + result.message;
           setTimeout(() => {
-            document.getElementById('otp-section').style.display = 'none';
+            const otpModal = document.getElementById('otp-scan-modal');
+            if (otpModal) otpModal.classList.remove('open');
             fetchLiveStatus(false);
           }, 1200);
         } else {
@@ -5638,6 +5796,19 @@
             return;
           }
 
+          const currentLapId = getOrCreateLaptopDeviceId();
+          const serverDevId = String(result.boundDeviceId || '').trim().toUpperCase();
+          if (serverDevId && serverDevId.startsWith('LAPTOP-') && serverDevId !== currentLapId.toUpperCase()) {
+            clearInterval(empAutoSyncInterval);
+            empAutoSyncInterval = null;
+            switchCard('device-error');
+            document.getElementById('error-message').innerText = "Access Denied: This employee account is bound to another laptop (" + serverDevId + ").";
+            return;
+          }
+          if (serverDevId && serverDevId.startsWith('LAPTOP-')) {
+            try { localStorage.setItem('empBoundLaptopId', serverDevId); } catch (e) {}
+          }
+
           if (result.isBlocked) {
             clearInterval(qrPollingInterval);
             clearInterval(qrExpiryTimer);
@@ -5717,13 +5888,11 @@
             renderUIState(result);
           }
         } else {
-          const errStr = String(result.error || "").toLowerCase();
-          const isOrphanedManager = /not found|no manager|invalid manager|does not exist|deleted|removed|missing|unable to access|cannot open spreadsheet/i.test(errStr);
-          if (isOrphanedManager) {
+          if (result.accountRemoved === true) {
             cachedEmployeeRecords = [];
             cachedEmployeeLinks = [];
             resetLocalEmployeeWorkstation();
-            showToast("Your manager's workspace was removed. Your account and login logs have been cleared.");
+            showToast("Your account was removed from the workspace. Please register again.", "warn");
             return;
           }
           if (!isSilentPolling) {
@@ -5760,6 +5929,7 @@
 
       const avatarWrap = document.getElementById('kiosk-avatar-wrapper');
 
+      syncWorkModeButtons_();
       if (result.openRecord) {
         if (avatarWrap) {
           avatarWrap.classList.remove('state-done');
@@ -5769,6 +5939,7 @@
           arrSelect.value = result.openRecord.workArrangement;
         }
         arrSelect.disabled = true;
+        syncWorkModeButtons_();
         btnIn.style.display = 'none';
         btnOut.style.display = 'flex'; 
 
@@ -5785,6 +5956,7 @@
         localStorage.removeItem('localShiftStart');
         statusText.innerText = "Not Yet Clocked In";
         arrSelect.disabled = false;
+        syncWorkModeButtons_();
         btnIn.style.display = 'flex';        
         btnOut.style.display = 'none';
       }
@@ -5877,7 +6049,8 @@
             phone_number: phone,
             email: email,
             auth_pin: newAuthCode,
-            manager_code: mgrCode
+            manager_code: mgrCode,
+            laptop_device_id: getOrCreateLaptopDeviceId()
           })
         });
         const result = await response.json();
@@ -5889,6 +6062,7 @@
           return;
         }
 
+        const lapId = getOrCreateLaptopDeviceId();
         localStorage.setItem('empName', name);
         localStorage.setItem('team', team);
         localStorage.setItem('empPhone', result.phone || phone);
@@ -5896,7 +6070,7 @@
         localStorage.setItem('authCode', newAuthCode);
         localStorage.setItem('empManagerCode', result.managerCode || mgrCode);
         localStorage.setItem('empTargetSheetId', result.targetSheetId || "");
-        getOrCreateKioskPairToken();
+        localStorage.setItem('empBoundLaptopId', lapId);
 
         switchCard('laptop-reveal');
         document.getElementById('auth-code-display').innerText = newAuthCode;
@@ -5990,12 +6164,208 @@
       return true;
     }
 
+
+    let faceBoxAnimRaf_ = null;
+    let lastDetectedFaceBox_ = null; // normalized [x, y, width, height] in mirrored video coords (0..1)
+    let lastDetectedFaceScore_ = 0;
+    let faceBoxModeState_ = 'idle'; // 'idle' | 'scanning' | 'verified' | 'mismatch'
+    let activeFaceOverlayTarget_ = null; // 'scan' | 'register' | null
+
+    function clearFaceCanvas_(canvasId) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+    }
+
+    function stopFaceBoxRenderer_() {
+      if (faceBoxAnimRaf_) {
+        cancelAnimationFrame(faceBoxAnimRaf_);
+        faceBoxAnimRaf_ = null;
+      }
+      activeFaceOverlayTarget_ = null;
+      lastDetectedFaceBox_ = null;
+      lastDetectedFaceScore_ = 0;
+      faceBoxModeState_ = 'idle';
+      clearFaceCanvas_('face-cam-canvas');
+      clearFaceCanvas_('post-reg-face-canvas');
+    }
+
+    function drawCornerBracketRect_(ctx, x, y, w, h, len, r) {
+      ctx.beginPath();
+      // Top-left
+      ctx.moveTo(x, y + len);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.lineTo(x + len, y);
+      // Top-right
+      ctx.moveTo(x + w - len, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + len);
+      // Bottom-right
+      ctx.moveTo(x + w, y + h - len);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + w - len, y + h);
+      // Bottom-left
+      ctx.moveTo(x + len, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + h - len);
+      ctx.stroke();
+    }
+
+    function renderFaceDetectionOverlayFrame_(nowMs) {
+      const target = activeFaceOverlayTarget_;
+      if (!target) return;
+
+      const isReg = target === 'register';
+      const vid = document.getElementById(isReg ? 'post-reg-face-video' : 'face-cam-video');
+      const canvas = document.getElementById(isReg ? 'post-reg-face-canvas' : 'face-cam-canvas');
+
+      if (!vid || !canvas) {
+        faceBoxAnimRaf_ = requestAnimationFrame(renderFaceDetectionOverlayFrame_);
+        return;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.max(1, Math.round(rect.width * dpr));
+      const ch = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, cw, ch);
+
+      const vw = vid.videoWidth || 640;
+      const vh = vid.videoHeight || 480;
+      const scale = Math.max(cw / vw, ch / vh);
+      const dispW = vw * scale;
+      const dispH = vh * scale;
+      const offsetX = (cw - dispW) / 2;
+      const offsetY = (ch - dispH) / 2;
+
+      let bx, by, bw, bh;
+      const hasFace = Boolean(lastDetectedFaceBox_);
+
+      if (hasFace) {
+        // Mirror X and map face box cleanly onto the displayed camera area, clamped inside canvas bounds
+        const rawX = lastDetectedFaceBox_[0];
+        const rawY = lastDetectedFaceBox_[1];
+        const rawW = lastDetectedFaceBox_[2];
+        const rawH = lastDetectedFaceBox_[3];
+
+        const mirroredX = Math.max(0, Math.min(1 - rawW, 1 - (rawX + rawW)));
+        const clampedY = Math.max(0, Math.min(1 - rawH, rawY));
+
+        const padX = rawW * 0.04;
+        const padY = rawH * 0.06;
+
+        const leftNorm = Math.max(0, mirroredX - padX);
+        const topNorm = Math.max(0, clampedY - padY);
+        const rightNorm = Math.min(1, mirroredX + rawW + padX);
+        const bottomNorm = Math.min(1, clampedY + rawH + padY);
+
+        const x1 = Math.max(6 * dpr, Math.min(cw - 6 * dpr, offsetX + leftNorm * dispW));
+        const y1 = Math.max(6 * dpr, Math.min(ch - 6 * dpr, offsetY + topNorm * dispH));
+        const x2 = Math.max(x1 + 28 * dpr, Math.min(cw - 6 * dpr, offsetX + rightNorm * dispW));
+        const y2 = Math.max(y1 + 28 * dpr, Math.min(ch - 6 * dpr, offsetY + bottomNorm * dispH));
+
+        bx = x1;
+        by = y1;
+        bw = x2 - x1;
+        bh = y2 - y1;
+      } else {
+        bw = Math.min(cw * 0.44, ch * 0.62);
+        bh = bw * 1.2;
+        bx = (cw - bw) / 2;
+        by = (ch - bh) / 2;
+      }
+
+      const isVerified = faceBoxModeState_ === 'verified';
+      const isMismatch = faceBoxModeState_ === 'mismatch';
+      const primaryColor = isVerified
+        ? '#10B981'
+        : (isMismatch ? '#EF4444' : (hasFace ? '#34D399' : 'rgba(255, 255, 255, 0.72)'));
+
+      ctx.save();
+      ctx.strokeStyle = primaryColor;
+      ctx.lineWidth = 2.5 * dpr;
+      ctx.lineCap = 'round';
+      const bracketLen = Math.max(14 * dpr, Math.min(bw, bh) * 0.2);
+      drawCornerBracketRect_(ctx, bx, by, bw, bh, bracketLen, 12 * dpr);
+
+      if (!isVerified && !isMismatch) {
+        const t = ((nowMs % 1800) / 1800);
+        const scanY = by + 6 * dpr + t * Math.max(8 * dpr, bh - 12 * dpr);
+        ctx.strokeStyle = hasFace ? 'rgba(52, 211, 153, 0.65)' : 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(bx + 8 * dpr, scanY);
+        ctx.lineTo(bx + bw - 8 * dpr, scanY);
+        ctx.stroke();
+      }
+
+      const label = isVerified
+        ? 'Verified'
+        : (isMismatch ? 'Not your face • Blocked' : (hasFace ? 'Face detected' : 'Align face'));
+      ctx.font = `600 ${Math.round(11 * dpr)}px Inter, sans-serif`;
+      const tw = ctx.measureText(label).width + 14 * dpr;
+      const th = 20 * dpr;
+      const tx = bx;
+      const ty = Math.max(6 * dpr, by - th - 6 * dpr);
+
+      ctx.fillStyle = isVerified ? '#059669' : (isMismatch ? '#DC2626' : 'rgba(15, 23, 42, 0.72)');
+      ctx.beginPath();
+      ctx.roundRect(tx, ty, tw, th, 6 * dpr);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, tx + 7 * dpr, ty + th / 2 + 0.5 * dpr);
+      ctx.restore();
+
+      faceBoxAnimRaf_ = requestAnimationFrame(renderFaceDetectionOverlayFrame_);
+    }
+
+    function startFaceBoxRenderer_(targetType) {
+      stopFaceBoxRenderer_();
+      activeFaceOverlayTarget_ = targetType;
+      faceBoxModeState_ = 'scanning';
+      faceBoxAnimRaf_ = requestAnimationFrame(renderFaceDetectionOverlayFrame_);
+    }
+
     async function extractHumanFaceEmbedding_(videoEl) {
       const ok = await loadHumanEngine_();
       if (!ok || !humanEngine_ || !videoEl || videoEl.readyState < 2) return null;
       const res = await humanEngine_.detect(videoEl);
       const face = res && Array.isArray(res.face) && res.face.length ? res.face[0] : null;
-      if (!face || !Array.isArray(face.embedding) || !face.embedding.length) return null;
+      if (!face || !Array.isArray(face.embedding) || !face.embedding.length) {
+        lastDetectedFaceBox_ = null;
+        lastDetectedFaceScore_ = 0;
+        return null;
+      }
+      if (Array.isArray(face.box) && face.box.length >= 4) {
+        const vw = videoEl.videoWidth || videoEl.clientWidth || 640;
+        const vh = videoEl.videoHeight || videoEl.clientHeight || 480;
+        // If detector box exceeds 1.0, normalize by source frame dimensions; if already 0..1, keep normalized
+        const isNorm = face.box[0] <= 1 && face.box[1] <= 1 && face.box[2] <= 1 && face.box[3] <= 1;
+        const nx = isNorm ? face.box[0] : (face.box[0] / vw);
+        const ny = isNorm ? face.box[1] : (face.box[1] / vh);
+        const nw = isNorm ? face.box[2] : (face.box[2] / vw);
+        const nh = isNorm ? face.box[3] : (face.box[3] / vh);
+        lastDetectedFaceBox_ = [
+          Math.max(0, Math.min(1, nx)),
+          Math.max(0, Math.min(1, ny)),
+          Math.max(0.05, Math.min(1, nw)),
+          Math.max(0.05, Math.min(1, nh))
+        ];
+      }
+      lastDetectedFaceScore_ = typeof face.boxScore === 'number' ? face.boxScore : (typeof face.score === 'number' ? face.score : 0.96);
       return face.embedding.map(n => Number(Number(n).toFixed(5)));
     }
 
@@ -6014,6 +6384,7 @@
     }
 
     function stopPostRegFaceCam_() {
+      stopFaceBoxRenderer_();
       if (postRegFaceStream_) {
         try { postRegFaceStream_.getTracks().forEach(t => t.stop()); } catch (e) {}
         postRegFaceStream_ = null;
@@ -6071,7 +6442,15 @@
       }
 
       try {
-        const embedding = await extractHumanFaceEmbedding_(vid);
+        const ok = await loadHumanEngine_();
+        let embedding = null;
+        if (ok && humanEngine_ && vid && vid.readyState >= 2) {
+          const res = await humanEngine_.detect(vid);
+          const face = res && Array.isArray(res.face) && res.face.length ? res.face[0] : null;
+          if (face && Array.isArray(face.embedding) && face.embedding.length) {
+            embedding = face.embedding.map(n => Number(Number(n).toFixed(5)));
+          }
+        }
         if (!embedding) {
           if (statusEl) {
             statusEl.style.color = 'var(--crimson)';
@@ -6117,6 +6496,7 @@
     }
 
     function cancelQR() {
+      stopFaceBoxRenderer_();
       clearInterval(qrPollingInterval);
       clearInterval(qrExpiryTimer);
       qrPollingInterval = null;
@@ -6125,6 +6505,8 @@
       pendingFaceAction_ = null;
       faceAutoScanDone_ = false;
       stopFaceCamera_();
+      const scanModal = document.getElementById('face-scan-modal');
+      if (scanModal) scanModal.classList.remove('open');
       document.getElementById('qr-section').style.display = 'none';
       document.getElementById('action-section').style.display = 'block';
     }
@@ -6136,6 +6518,9 @@
       if (!vid || vid.readyState < 2 || !faceStream_) return;
 
       faceAutoScanBusy_ = true;
+      if (labelEl && !faceAutoScanDone_) {
+        labelEl.style.color = 'var(--emerald)';
+      }
       try {
         const embedding = await extractHumanFaceEmbedding_(vid);
         if (!embedding) {
@@ -6174,6 +6559,7 @@
         const result = await res.json();
         if (result.ok) {
           faceAutoScanDone_ = true;
+          faceBoxModeState_ = 'verified';
           if (faceAutoScanTimer_) { clearInterval(faceAutoScanTimer_); faceAutoScanTimer_ = null; }
           if (labelEl) labelEl.innerText = '✅ Face recognized & recorded!';
           showToast(result.message || 'Facial verification confirmed.', 'success');
@@ -6182,8 +6568,10 @@
             fetchLiveStatus(false);
           }, 500);
         } else {
+          faceBoxModeState_ = 'mismatch';
           if (labelEl && !faceAutoScanDone_) {
-            labelEl.innerText = (result.error || 'Retrying face match...') + ' (auto-scanning)';
+            labelEl.style.color = 'var(--crimson)';
+            labelEl.innerText = '🚫 ' + (result.error || 'Face does not match registered profile — logging blocked');
           }
         }
       } catch (err) {
@@ -6214,8 +6602,12 @@
       countdownEl.innerText = `${actionType === 'TIME_IN' ? 'Time In' : 'Time Out'} • Auto Face Recognition`;
       countdownEl.style.color = 'var(--ink-muted)';
 
-      document.getElementById('action-section').style.display = 'none';
-      document.getElementById('qr-section').style.display = 'block';
+      const modalTitle = document.getElementById('face-scan-modal-title');
+      if (modalTitle) {
+        modalTitle.innerText = actionType === 'TIME_IN' ? 'Time In • Face Scan' : 'Time Out • Face Scan';
+      }
+      const scanModal = document.getElementById('face-scan-modal');
+      if (scanModal) scanModal.classList.add('open');
 
       try {
         stopFaceCamera_();
@@ -6226,6 +6618,7 @@
           await vid.play().catch(() => {});
         }
         await loadHumanEngine_();
+        startFaceBoxRenderer_('scan');
         const labelEl = document.getElementById('face-detect-label');
         if (labelEl) labelEl.innerText = 'Look at the camera — scanning automatically...';
 
@@ -6317,20 +6710,15 @@
     }
 
     function updateInsightsAiSubtitle_(tabKey) {
-      const panel = document.getElementById('insights-ai-popup-panel');
-      if (!panel) return;
-      const subEl = panel.querySelector('div > div:nth-child(2)');
+      const subEl = document.getElementById('tom-header-sub');
       if (!subEl) return;
-      const labels = {
-        live: 'Viewing Live Team • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
-        insights: 'Viewing Insights • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
-        history: 'Viewing Attendance Logs • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
-        devices: 'Viewing Devices • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
-        missing: 'Viewing Open Shifts • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
-        announce: 'Viewing SMS Blast • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links',
-        links: 'Viewing Team Links • Reads Live Team, Insights, Logs, Devices, Open Shifts, SMS & Links'
-      };
-      subEl.textContent = labels[tabKey] || labels.live;
+      subEl.textContent = "";
+    }
+
+    function sendTomQuickPrompt_(promptText) {
+      if (!promptText) return;
+      toggleInsightsAiPopup(true);
+      askInsightsAiBot(promptText);
     }
 
     function toggleInsightsAiPopup(forceState) {
@@ -6351,9 +6739,8 @@
 
     function cleanProfessionalAiText_(rawText) {
       return String(rawText || "")
-        .replace(/^\s*#{1,6}\s*/gm, "")
-        .replace(/\*\*+/g, "")
-        .replace(/^\s*[-*•]+\s+/gm, "")
+        .replace(/[*#@~^`]+/g, "")
+        .replace(/^\s*[-•]+\s+/gm, "")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
     }
@@ -6610,46 +6997,135 @@
         logEl.scrollTop = logEl.scrollHeight;
       }
 
-      const dataCtx = buildBalancedAdvisorData_();
-      const recentHistory = insightsAiChatHistory_.slice(-6).map(m => `${m.role === 'user' ? 'Manager' : 'Advisor'}: ${m.text}`).join("\n");
+      const fullCtx = buildBalancedAdvisorData_();
+      const allTabsCtx = {
+        activeDashboardTab: fullCtx.activeDashboardTab,
+        referenceDate: fullCtx.referenceDate,
+        kpis: fullCtx.kpis,
+        liveTeam: fullCtx.liveTeam,
+        insights: fullCtx.insights,
+        attendanceLogs: {
+          countLabel: (fullCtx.attendanceLogs && fullCtx.attendanceLogs.countLabel) || "",
+          records: ((fullCtx.attendanceLogs && fullCtx.attendanceLogs.records) || []).slice(0, 60)
+        },
+        devices: fullCtx.devices,
+        openShifts: fullCtx.openShifts,
+        smsBlast: {
+          targetTeamFilter: (fullCtx.smsBlast && fullCtx.smsBlast.targetTeamFilter) || "ALL",
+          readyRecipientsCount: (fullCtx.smsBlast && fullCtx.smsBlast.readyRecipientsCount) || "",
+          recentAnnouncements: ((fullCtx.smsBlast && fullCtx.smsBlast.recentAnnouncements) || []).slice(0, 20)
+        },
+        teamLinks: fullCtx.teamLinks,
+        members: fullCtx.members,
+        records: (fullCtx.records || []).slice(0, 60)
+      };
+      const recentHistory = insightsAiChatHistory_.slice(-4).map(m => `${m.role === 'user' ? 'Manager' : 'Tom'}: ${m.text}`).join("\n");
 
       const promptOverride = [
-        "You are speaking directly to the Manager inside the Manager Dashboard as a helpful, conversational teammate with raw UI inspection across Live Team, Insights, Attendance Logs, Devices, Open Shifts, SMS Blast, and Team Links.",
-        "Style rules: Answer only what is asked—give the direct answer first without fluff. Explain more only when asked to explain or when adding a brief explanation genuinely helps clarify the answer. Write in clean, natural, well-crafted sentences appropriate for an AI assistant, with a subtle, tasteful touch of warmth or empathy where fitting.",
-        "Use both the structured dashboard data and the raw UI text inspection (visibleScreenText, allTabsRawText, and activeControls) so you can answer based on what is actually shown on the UI. Only include facts supported by the provided Manager Dashboard UI Data; never invent missing records or figures.",
-        customInstruction ? ("Focus: " + customInstruction) : "",
-        recentHistory ? ("Recent conversation:\n" + recentHistory) : "",
-        "Manager Question: " + cleanQ,
-        "Manager Dashboard UI Data & Raw UI Inspection:\n" + JSON.stringify(dataCtx)
+        "Your name is Tom. Act as a helpful assistant with a balanced half-assistant, half-human tone—clear and polite like an assistant, yet natural and easy to talk to.",
+        "You have data from all 7 manager tabs: Live Team, Insights, Attendance Logs, Devices, Open Shifts, SMS Blast, and Team Links. Answer questions about any of those tabs using the data below.",
+        "Only answer what is asked. You may include a small amount of extra wording to sound natural, but keep it light and not too much.",
+        "Do not use symbols like asterisks, hashtags, at-signs, or backticks.",
+        recentHistory ? ("Recent chat:\n" + recentHistory) : "",
+        "Question: " + cleanQ,
+        "All Tabs Data:\n" + JSON.stringify(allTabsCtx)
       ].filter(Boolean).join("\n\n");
 
+      const isHighDemandError_ = (val) => /503|UNAVAILABLE|high demand/i.test(String(val || ""));
+      const tiredReplies_ = [
+        "I'm tired, ask me again later",
+        "I'm sleepy Zzzz",
+        "Can you ask me later ? I am hungry",
+        "Can I take a break ?"
+      ];
+      const pickRandomTiredReply_ = () => tiredReplies_[Math.floor(Math.random() * tiredReplies_.length)];
+
       let replyText = "";
+      const activeMgrCode = (localStorage.getItem('mgrCode') || localStorage.getItem('empManagerCode') || "").trim().toUpperCase();
+      const activeMgrEmail = (localStorage.getItem('mgrEmail') || "").trim().toLowerCase();
+
+      const requestPayload = JSON.stringify({
+        action: "GEMINI_INSIGHTS_ANALYSIS",
+        manager_code: activeMgrCode,
+        managerCode: activeMgrCode,
+        manager_email: activeMgrEmail,
+        scope_label: "Tom All Tabs (" + (allTabsCtx.referenceDate || "") + ")",
+        metrics: {
+          chatQuestion: cleanQ,
+          manager_code: activeMgrCode,
+          manager_email: activeMgrEmail,
+          promptOverride: promptOverride
+        }
+      });
+
+      const sendTomRequest_ = async () => {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 14000) : null;
+        try {
+          const bustUrl = `${GOOGLE_URL}?_t=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const res = await fetch(bustUrl, {
+            method: 'POST',
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined,
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: requestPayload
+          });
+          return await res.json();
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+        }
+      };
+
+      const parseTomResponse_ = (data) => {
+        if (!data) return { text: "", highDemand: false };
+        if (data.error && isHighDemandError_(data.error)) {
+          return { text: "", highDemand: true };
+        }
+        let parsed = "";
+        if (data.ok && Array.isArray(data.lines) && data.lines.length) {
+          parsed = cleanProfessionalAiText_(data.lines.map(l => String(l || "").trim()).filter(Boolean).join(" "));
+        } else if (typeof data.reply === "string" && data.reply.trim()) {
+          parsed = cleanProfessionalAiText_(data.reply);
+        } else if (data.text && typeof data.text === "string" && data.text.trim()) {
+          parsed = cleanProfessionalAiText_(data.text);
+        } else if (data.error) {
+          parsed = "AI error: " + String(data.error);
+        }
+        if (parsed && isHighDemandError_(parsed)) {
+          return { text: "", highDemand: true };
+        }
+        return { text: parsed, highDemand: false };
+      };
+
       try {
-        const res = await fetchFreshApi({
-          action: "GEMINI_INSIGHTS_ANALYSIS",
-          scope_label: "Manager UI Assistant (" + dataCtx.activeDashboardTab + ") • " + (dataCtx.referenceDate || ""),
-          ui_dashboard_snapshot: dataCtx,
-          metrics: {
-            chatQuestion: cleanQ,
-            activeDashboardTab: dataCtx.activeDashboardTab,
-            uiDashboardSnapshot: dataCtx,
-            promptOverride: promptOverride
+        let firstData = await sendTomRequest_();
+        let firstParsed = parseTomResponse_(firstData);
+        if (firstParsed.highDemand) {
+          await new Promise(r => setTimeout(r, 900));
+          const retryData = await sendTomRequest_();
+          const retryParsed = parseTomResponse_(retryData);
+          if (retryParsed.highDemand) {
+            replyText = pickRandomTiredReply_();
+          } else {
+            replyText = retryParsed.text;
           }
-        });
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.lines) && data.lines.length) {
-          replyText = cleanProfessionalAiText_(data.lines.map(l => String(l || "").trim()).filter(Boolean).join("\n\n"));
-        } else if (data && data.error) {
-          replyText = "AI error: " + String(data.error);
+        } else {
+          replyText = firstParsed.text;
         }
       } catch (err) {
-        replyText = "Connection error reaching AI backend.";
+        if (err && isHighDemandError_(err.message || err)) {
+          replyText = pickRandomTiredReply_();
+        } else {
+          replyText = (err && err.name === "AbortError")
+            ? "That took a bit too long, please try again in a moment."
+            : "I couldn't reach the server just now.";
+        }
       }
 
       const typingEl = document.getElementById(typingId);
       if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
 
-      if (!replyText) replyText = "No response received from AI.";
+      if (!replyText) replyText = pickRandomTiredReply_();
       appendInsightsChatBubble_("bot", replyText);
       insightsAiChatHistory_.push({ role: "assistant", text: replyText });
       if (sendBtn) sendBtn.disabled = false;
@@ -6981,6 +7457,59 @@
         showToast("PPTX export failed: " + (err && err.message ? err.message : err), "error");
       }
     }
+
+
+    function syncWorkModeButtons_() {
+      const sel = document.getElementById('arrangement');
+      const btnOn = document.getElementById('btn-mode-onsite');
+      const btnWfh = document.getElementById('btn-mode-wfh');
+      if (!sel || !btnOn || !btnWfh) return;
+      const isWfh = sel.value === 'Work From Home';
+      const isDisabled = Boolean(sel.disabled);
+      const isNight = document.body.classList.contains('night-stage');
+
+      const activeBg = isNight ? '#F8FAFC' : '#0F172A';
+      const activeFg = isNight ? '#0F172A' : '#FFFFFF';
+      const activeBorder = isNight ? '#F8FAFC' : '#0F172A';
+
+      btnOn.disabled = isDisabled;
+      btnWfh.disabled = isDisabled;
+      btnOn.style.opacity = isDisabled ? '0.65' : '1';
+      btnWfh.style.opacity = isDisabled ? '0.65' : '1';
+
+      if (isWfh) {
+        btnWfh.style.background = activeBg;
+        btnWfh.style.borderColor = activeBorder;
+        btnWfh.style.color = activeFg;
+        btnWfh.style.boxShadow = '0 3px 10px rgba(15, 23, 42, 0.16)';
+        btnOn.style.background = 'transparent';
+        btnOn.style.borderColor = 'transparent';
+        btnOn.style.color = 'var(--ink-secondary)';
+        btnOn.style.boxShadow = 'none';
+      } else {
+        btnOn.style.background = activeBg;
+        btnOn.style.borderColor = activeBorder;
+        btnOn.style.color = activeFg;
+        btnOn.style.boxShadow = '0 3px 10px rgba(15, 23, 42, 0.16)';
+        btnWfh.style.background = 'transparent';
+        btnWfh.style.borderColor = 'transparent';
+        btnWfh.style.color = 'var(--ink-secondary)';
+        btnWfh.style.boxShadow = 'none';
+      }
+    }
+
+    function setWorkArrangementQuick(modeVal) {
+      const sel = document.getElementById('arrangement');
+      if (!sel || sel.disabled) return;
+      sel.value = modeVal;
+      syncWorkModeButtons_();
+    }
+
+    (function bindArrangementSync_() {
+      const sel = document.getElementById('arrangement');
+      if (sel) sel.addEventListener('change', syncWorkModeButtons_);
+      syncWorkModeButtons_();
+    })();
 
     </script>
 </body>
