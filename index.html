@@ -3361,7 +3361,7 @@
       const savedName = (localStorage.getItem('empName') || "").toUpperCase();
       const authCode = localStorage.getItem('authCode');
       if (savedName && authCode) {
-        document.getElementById('emp-login-subtitle').innerText = `Welcome back, ${savedName}. Enter your 4-digit Authentication Code to continue.`;
+        document.getElementById('emp-login-subtitle').innerText = `Welcome back, ${savedName}. Enter your 4-digit Login Code to continue.`;
         document.getElementById('empLoginCode').value = "";
         document.getElementById('emp-login-error').innerText = "";
         switchCard('employee-login');
