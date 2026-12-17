@@ -1020,6 +1020,44 @@
       padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--border);
       font-size: 13.5px; font-family: 'Inter', sans-serif; width: 150px; font-weight: 600;
     }
+    .btn-save-shift {
+      min-height: 36px;
+      padding: 6px 15px;
+      border-radius: 10px;
+      border: 1px solid #059669;
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 14px -4px rgba(5, 150, 105, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      position: relative;
+      z-index: 5;
+      pointer-events: auto;
+      opacity: 1;
+    }
+    .btn-save-shift:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px -4px rgba(5, 150, 105, 0.55);
+    }
+    .btn-save-shift:active {
+      transform: scale(0.94);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+    }
+    .btn-save-shift.is-saving {
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      border-color: #2563EB;
+      box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.45);
+      transform: scale(0.97);
+    }
 
     /* --- COMPACT DEVELOPER MANAGER CONSOLE ("dev1234") --- */
     .dev-console-card {
@@ -1201,6 +1239,20 @@
     .status-label { font-size: 11.5px; color: var(--ink-muted); font-weight: 700; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
     .status-value { font-size: 14.5px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
     .timer-highlight { color: var(--crimson); font-weight: 800; }
+    @keyframes clockActiveGlow {
+      0%, 100% {
+        border-color: #10B981 !important;
+        box-shadow: 0 12px 26px -6px rgba(16, 185, 129, 0.34), 0 0 0 1px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+      }
+      50% {
+        border-color: #34D399 !important;
+        box-shadow: 0 16px 32px -6px rgba(16, 185, 129, 0.52), 0 0 0 3px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+      }
+    }
+    .clock-section.is-clock-active {
+      background: linear-gradient(135deg, #06281E 0%, #0B1B2B 58%, #071320 100%) !important;
+      animation: clockActiveGlow 2.2s ease-in-out infinite !important;
+    }
     
     .status-select { 
       font-size: 14.5px; font-weight: 700; color: var(--ink); border: none; background: transparent; 
@@ -1906,16 +1958,19 @@
     </div>
   </div>
 
-  <!-- FACE SCAN MODAL FORM (Blurred Background Like Confirmation Dialog) -->
+  <!-- FACE SCAN MODAL FORM (Matched Sizing to Registration Form + Face Detected & Alert Labels) -->
   <div id="face-scan-modal" class="kiosk-confirm-backdrop" role="dialog" aria-modal="true">
-    <div class="kiosk-confirm-box" style="max-width: 440px; text-align: center;">
-      <h3 class="kiosk-confirm-title" id="face-scan-modal-title" style="text-align: center; margin-bottom: 4px;">Face Scan Verification</h3>
-      <p class="kiosk-confirm-msg" id="qr-countdown-text" style="text-align: center; margin-bottom: 14px;">Time In • Auto Face Recognition</p>
-      <div id="face-video-wrap" style="position: relative; width: 100%; height: 240px; margin: 0 auto 12px auto; border-radius: 16px; overflow: hidden; background: #0F172A; border: 1.5px solid var(--border);">
+    <div class="kiosk-confirm-box" style="max-width: 440px; padding: 24px 28px; text-align: center;">
+      <div class="form-icon-header" style="width:46px; height:46px; margin: 0 auto 10px auto; background:var(--emerald-bg); color:var(--emerald);">
+        <svg viewBox="0 0 24 24" style="width:24px; height:24px;"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      </div>
+      <h3 class="kiosk-confirm-title" id="face-scan-modal-title" style="font-size:21px; margin-bottom:4px; text-align: center;">Face Scan Verification</h3>
+      <p class="kiosk-confirm-msg" id="qr-countdown-text" style="font-size:13px; margin-bottom:14px; text-align: center;">Time In • Auto Face Recognition</p>
+      <div id="face-video-wrap" style="position: relative; width: 290px; max-width: 100%; height: 290px; margin: 0 auto 14px auto; border-radius: 18px; overflow: hidden; background: #0F172A; border: 1.5px solid var(--border);">
         <video id="face-cam-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
         <canvas id="face-cam-canvas" class="face-overlay-canvas"></canvas>
       </div>
-      <div class="qr-waiting" id="qr-waiting-text" style="margin-top: 6px; margin-bottom: 14px;"><div class="spinner"></div> <span id="face-detect-label">Scanning face automatically...</span></div>
+      <div class="qr-waiting" id="qr-waiting-text" style="margin-top: 2px; margin-bottom: 12px; font-size: 12.5px;"><div class="spinner"></div> <span id="face-detect-label">Scanning face automatically...</span></div>
       <div class="kiosk-confirm-actions" style="justify-content: center;">
         <button type="button" class="btn-kiosk-sm" onclick="cancelQR()">Cancel</button>
       </div>
@@ -2094,6 +2149,7 @@
             <select id="liveTeamFilter" class="kiosk-select" onchange="renderLiveTeamBoard(cachedManagerMembers, cachedManagerRecords)">
               <option value="ALL">All Teams</option>
             </select>
+            <button type="button" class="btn-kiosk-sm" id="btn-live-active-only" onclick="toggleLiveActiveOnly()">Active Only</button>
           </div>
         </div>
         <div id="live-board-grid" class="roster-grid"></div>
@@ -2231,7 +2287,7 @@
             <button type="button" onclick="toggleInsightsAiPopup(false)" style="background:none; border:none; font-size:18px; font-weight:800; color:var(--ink-muted); cursor:pointer; line-height:1; flex-shrink:0;">×</button>
           </div>
           <div id="insights-ai-chat-log" style="padding:12px 14px; max-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; font-size:12.5px; line-height:1.45;">
-            <div style="padding:9px 11px; border-radius:12px; background:var(--surface-recessed); color:var(--ink);">Hey, I'm Tom. Ask me about attendance, shifts, or team logs.</div>
+            <div id="tom-welcome-bubble" style="display:none;"></div>
           </div>
           <form onsubmit="handleInsightsPopupSubmit(event)" style="padding:10px 12px; border-top:1px solid var(--border-subtle); display:flex; gap:8px;">
             <input type="text" id="insightsAiChatInput" class="kiosk-input" style="flex:1; min-width:0; min-height:36px; padding:6px 10px; font-size:12.5px;" placeholder="Ask Tom about attendance..." autocomplete="off">
@@ -2300,7 +2356,7 @@
             <tr>
               <th>Employee</th>
               <th>Contact (SMS & Email)</th>
-              <th>Mobile Token</th>
+              <th>Station Token</th>
               <th>Status</th>
               <th>Controls</th>
             </tr>
@@ -2712,7 +2768,7 @@
         <input type="file" id="photo-upload-input" accept="image/*" style="display: none;" onchange="handlePhotoSelected(event)">
 
         <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: stretch; width: 100%;">
-          <div class="welcome-section" style="margin-bottom: 0; width: 100%; justify-content: flex-start; padding: 14px 18px; border-radius: 16px; background: var(--surface-recessed); border: 1.5px solid var(--border);">
+          <div class="welcome-section dark-profile-card" id="kiosk-welcome-card" style="margin-bottom: 0; width: 100%; justify-content: flex-start; padding: 14px 18px; border-radius: 16px; background: linear-gradient(135deg, #0B1120 0%, #172033 55%, #0F172A 100%); border: 1.5px solid #28364E; box-shadow: 0 12px 24px -8px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.10); color: #F8FAFC;">
             <div class="avatar-wrapper" id="kiosk-avatar-wrapper" onclick="triggerPhotoUpload()" title="Click to add or change profile photo">
               <div class="avatar">
                 <svg id="default-avatar-svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
@@ -2727,14 +2783,14 @@
               </div>
             </div>
 
-            <div class="welcome-divider"></div>
+            <div class="welcome-divider" style="background-color: rgba(148, 163, 184, 0.25);"></div>
 
             <div class="welcome-text" style="flex: 1; min-width: 0;">
-              <span class="small" style="font-size: 13px;">Welcome back,</span><br>
-              <span class="name" id="kiosk-name" style="font-size: 21px; letter-spacing: -0.4px;">EMPLOYEE NAME</span>
+              <span class="small" style="font-size: 13px; color: #94A3B8;">Welcome back,</span><br>
+              <span class="name" id="kiosk-name" style="font-size: 21px; letter-spacing: -0.4px; color: #F8FAFC;">EMPLOYEE NAME</span>
               <div class="kiosk-meta-row" style="margin-top: 7px;">
-                <span class="photo-action-hint" id="photo-action-hint" onclick="triggerPhotoUpload()">+ Add Profile Photo</span>
-                <button type="button" class="mgr-pill-btn" id="kiosk-mgr-badge" onclick="openSwitchManager()" title="Click to view or change your saved Manager PD Code">
+                <span class="photo-action-hint" id="photo-action-hint" style="color: #34D399;" onclick="triggerPhotoUpload()">+ Add Profile Photo</span>
+                <button type="button" class="mgr-pill-btn" id="kiosk-mgr-badge" style="background: rgba(59, 130, 246, 0.18); color: #93C5FD; border-color: rgba(147, 197, 253, 0.35);" onclick="openSwitchManager()" title="Click to view or change your saved Manager PD Code">
                   MGR: SET PD-XXXX
                 </button>
               </div>
@@ -2765,12 +2821,12 @@
         <!-- Action Buttons -->
         <div id="action-section" style="display: none; width: 100%;">
           <div class="button-group" style="margin-bottom: 12px; gap: 14px; align-items: center; justify-content: center;">
-            <button id="btn-time-in" class="btn-pill bg-green" style="max-width: 100%; width: 100%; padding: 16px 24px; border-radius: 14px; font-size: 18px;" onclick="generateQR('TIME_IN')">
+            <button id="btn-time-in" class="btn-pill bg-green" style="max-width: 100%; width: 100%; min-height: 56px; padding: 14px 24px; border-radius: 14px; font-size: 17px;" onclick="generateQR('TIME_IN')">
               <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: #FFFFFF;"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
               <div class="btn-divider"></div>
               <span>Time In</span>
             </button>
-            <button id="btn-time-out" class="btn-pill bg-red" style="max-width: 100%; width: 100%; padding: 16px 24px; border-radius: 14px; font-size: 18px; display: none;" onclick="generateQR('TIME_OUT')">
+            <button id="btn-time-out" class="btn-pill bg-red" style="max-width: 100%; width: 100%; min-height: 56px; padding: 14px 24px; border-radius: 14px; font-size: 17px; display: none;" onclick="generateQR('TIME_OUT')">
               <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: #FFFFFF;"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
               <div class="btn-divider"></div>
               <span>Time Out</span>
@@ -2806,15 +2862,16 @@
         </div>
         <div class="status-col">
           <div class="status-icon-box">
-            <svg viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
           </div>
           <div class="status-text-wrap">
-            <span class="status-label">Work Arrangement</span>
-            <select class="status-select" id="arrangement">
-              <option value="Onsite">Onsite</option>
-              <option value="Work From Home">Work From Home</option>
-            </select>
+            <span class="status-label">Team &amp; Mode</span>
+            <span class="status-value" id="kiosk-team-mode-text">TEAM • Onsite</span>
           </div>
+          <select class="status-select" id="arrangement" style="display:none;" aria-hidden="true">
+            <option value="Onsite">Onsite</option>
+            <option value="Work From Home">Work From Home</option>
+          </select>
         </div>
       </div>
     </div> <!-- /#laptop-kiosk -->
@@ -3904,6 +3961,7 @@
         });
         const data = await res.json();
         if (data.ok) {
+          delete missingDraftMap_[rowNum];
           showToast(data.message);
           const localMgrEmail = String(localStorage.getItem('mgrEmail') || "").trim().toLowerCase();
           if (localMgrEmail && localMgrEmail === mgrEmail.toLowerCase()) {
@@ -4005,6 +4063,9 @@
       updateInsightsAiSubtitle_('live');
 
       updateTerminalDeckData(manager, records, members, announcements, teamLinks, teams);
+      const mgrFirstName = String(manager.name || localStorage.getItem('mgrName') || '').trim().split(/\s+/)[0] || '';
+      const welcomeBubble = document.getElementById('tom-welcome-bubble');
+      if (welcomeBubble) { welcomeBubble.textContent = ""; welcomeBubble.style.display = "none"; }
 
       clearInterval(mgrAutoSyncInterval);
       mgrAutoSyncInterval = setInterval(silentSyncManagerData, 8000);
@@ -4276,18 +4337,63 @@
       }
     }
 
-    // VIEW 1: LIVE TEAM PULSE
+    // VIEW 1: LIVE TEAM PULSE (With Live Active Timer & Active-Only Toggle)
+    let liveActiveOnlyFilter_ = false;
+    let livePulseTimerInterval_ = null;
+
+    function toggleLiveActiveOnly() {
+      liveActiveOnlyFilter_ = !liveActiveOnlyFilter_;
+      const btn = document.getElementById('btn-live-active-only');
+      if (btn) {
+        btn.classList.toggle('dark', liveActiveOnlyFilter_);
+        btn.innerText = liveActiveOnlyFilter_ ? 'Showing Active' : 'Active Only';
+      }
+      renderLiveTeamBoard(cachedManagerMembers, cachedManagerRecords);
+    }
+
+    function formatLiveShiftHms_(startedDate) {
+      const diffMs = Math.max(0, Date.now() - startedDate.getTime());
+      const hrs = Math.floor(diffMs / 3600000);
+      const mins = Math.floor((diffMs % 3600000) / 60000);
+      const secs = Math.floor((diffMs % 60000) / 1000);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+    }
+
+    function tickLivePulseTimers_() {
+      const deck = document.getElementById('mgr-terminal-deck');
+      const liveView = document.getElementById('deck-view-live');
+      if (!deck || !deck.classList.contains('active') || !liveView || !liveView.classList.contains('active')) return;
+      document.querySelectorAll('.live-shift-hms[data-start-ms]').forEach(el => {
+        const startMs = Number(el.getAttribute('data-start-ms') || 0);
+        if (startMs > 0) {
+          el.textContent = formatLiveShiftHms_(new Date(startMs));
+        }
+      });
+    }
+
+    if (!livePulseTimerInterval_) {
+      livePulseTimerInterval_ = setInterval(tickLivePulseTimers_, 1000);
+    }
+
     function renderLiveTeamBoard(members, records) {
       const grid = document.getElementById('live-board-grid');
       const teamFilterEl = document.getElementById('liveTeamFilter');
       const selectedTeam = teamFilterEl ? teamFilterEl.value : "ALL";
 
-      const visibleMembers = selectedTeam === "ALL"
+      let visibleMembers = selectedTeam === "ALL"
         ? members
         : members.filter(m => String(m.team || "").trim().toUpperCase() === selectedTeam);
 
+      if (liveActiveOnlyFilter_) {
+        visibleMembers = visibleMembers.filter(m => {
+          const nameLower = String(m.name || "").toLowerCase();
+          return records.some(r => String(r.employeeName || "").toLowerCase() === nameLower && r.timeIn && !r.timeOut);
+        });
+      }
+
       if (!visibleMembers.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px; color:var(--ink-muted);">No team members registered under this Manager Code yet.</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px; color:var(--ink-muted);">${liveActiveOnlyFilter_ ? "No employees are currently clocked in." : "No team members registered under this Manager Code yet."}</div>`;
         return;
       }
 
@@ -4302,11 +4408,8 @@
 
         if (activeShift) {
           const started = parseShiftTime(activeShift.timeIn);
-          const diffMins = Math.max(0, Math.floor((Date.now() - started.getTime()) / 60000));
-          const elH = Math.floor(diffMins / 60);
-          const elM = diffMins % 60;
-          const elapsedStr = elH > 0 ? `${elH}h ${elM}m` : `${elM}m`;
-          statusTag = `<span class="tag tag-green">● ACTIVE • ${elapsedStr}</span>`;
+          const hmsStr = formatLiveShiftHms_(started);
+          statusTag = `<span class="tag tag-green">● ACTIVE • <span class="live-shift-hms" data-start-ms="${started.getTime()}" style="font-variant-numeric:tabular-nums;">${hmsStr}</span></span>`;
           metaLeft = `In: <strong>${escapeHtml(activeShift.timeIn)}</strong>`;
           metaRight = activeShift.workArrangement === "Work From Home"
             ? `<span class="tag tag-amber">WFH</span>`
@@ -4550,40 +4653,130 @@
       }
     }
 
-    // VIEW 5: OPEN SHIFTS
+    // VIEW 5: OPEN SHIFTS (Draft-safe rendering so typing is never wiped out by 8s sync)
+    let missingDraftMap_ = {};
+
+    function cacheMissingDraft_(rowNum) {
+      const outEl = document.getElementById(`resolve-out-${rowNum}`);
+      const noteEl = document.getElementById(`resolve-note-${rowNum}`);
+      if (!outEl && !noteEl) return;
+      missingDraftMap_[rowNum] = {
+        timeOut: outEl ? outEl.value : (missingDraftMap_[rowNum]?.timeOut || ""),
+        note: noteEl ? noteEl.value : (missingDraftMap_[rowNum]?.note || "")
+      };
+    }
+
+    function applyQuickClosingTime_(rowNum, timeLabel) {
+      const outEl = document.getElementById(`resolve-out-${rowNum}`);
+      if (!outEl) return;
+      outEl.value = timeLabel;
+      cacheMissingDraft_(rowNum);
+      outEl.focus();
+    }
+
     function renderMissingTimeOutsTable(openRows) {
       const tbody = document.getElementById('mgr-missing-body');
+      if (!tbody) return;
+
+      const activeEl = document.activeElement;
+      const isEditingMissing = Boolean(
+        activeEl &&
+        tbody.contains(activeEl) &&
+        (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')
+      );
+      if (isEditingMissing) return;
+
+      // Capture any existing values before rebuilding
+      tbody.querySelectorAll('input[id^="resolve-out-"]').forEach(el => {
+        const rn = el.id.replace('resolve-out-', '');
+        const noteEl = document.getElementById(`resolve-note-${rn}`);
+        missingDraftMap_[rn] = {
+          timeOut: el.value,
+          note: noteEl ? noteEl.value : (missingDraftMap_[rn]?.note || "")
+        };
+      });
+
       if (!openRows.length) {
+        missingDraftMap_ = {};
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:42px; color:var(--ink-muted);">All shifts are closed. No open shifts right now.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = openRows.map(r => `
-        <tr>
-          <td>
-            <div class="person-cell">
-              ${renderEmployeeAvatarHtml(r.employeeName, "size-md", true)}
-              <div>
-                <div class="person-name">${escapeHtml(r.employeeName)}</div>
-                <div class="person-team">${escapeHtml(r.team)}</div>
+      tbody.innerHTML = openRows.map(r => {
+        const draft = missingDraftMap_[r._row] || { timeOut: "", note: "" };
+        return `
+          <tr>
+            <td>
+              <div class="person-cell">
+                ${renderEmployeeAvatarHtml(r.employeeName, "size-md", true)}
+                <div>
+                  <div class="person-name">${escapeHtml(r.employeeName)}</div>
+                  <div class="person-team">${escapeHtml(r.team)}</div>
+                </div>
               </div>
-            </div>
-          </td>
-          <td>
-            <div class="person-name">${escapeHtml(r.date)}</div>
-            <div class="person-team">In: ${escapeHtml(r.timeIn)}</div>
-          </td>
-          <td><input type="search" class="inline-field" autocomplete="off" data-lpignore="true" id="resolve-out-${r._row}" placeholder="e.g. 06:00 PM"></td>
-          <td><input type="search" class="inline-field" autocomplete="off" data-lpignore="true" id="resolve-note-${r._row}" placeholder="Optional reason"></td>
-          <td><button type="button" class="btn-kiosk-sm dark" onclick="submitResolveShift(${r._row})">Save</button></td>
-        </tr>
-      `).join("");
+            </td>
+            <td>
+              <div class="person-name">${escapeHtml(r.date)}</div>
+              <div class="person-team">In: ${escapeHtml(r.timeIn)}</div>
+            </td>
+            <td>
+              <div style="display:inline-flex; align-items:center; gap:6px; padding:4px 6px; border-radius:12px; background:var(--surface-recessed); border:1.5px solid var(--border);">
+                <input type="text" class="inline-field" style="width:118px; min-height:32px; padding:5px 9px; margin:0; border:1px solid var(--border); border-radius:8px; text-align:center; font-variant-numeric:tabular-nums;" autocomplete="off" data-lpignore="true" id="resolve-out-${r._row}" value="${escapeAttr(draft.timeOut)}" placeholder="06:00 PM" oninput="cacheMissingDraft_(${r._row})" onkeydown="if(event.key==='Enter') submitResolveShift(${r._row})">
+                <button type="button" class="btn-kiosk-sm" style="min-height:28px; padding:2px 7px; font-size:11px; border-radius:7px;" onclick="applyQuickClosingTime_(${r._row}, '05:00 PM')">5 PM</button>
+                <button type="button" class="btn-kiosk-sm" style="min-height:28px; padding:2px 7px; font-size:11px; border-radius:7px;" onclick="applyQuickClosingTime_(${r._row}, '06:00 PM')">6 PM</button>
+                <button type="button" class="btn-kiosk-sm" style="min-height:28px; padding:2px 7px; font-size:11px; border-radius:7px;" onclick="applyQuickClosingTime_(${r._row}, new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}))">Now</button>
+              </div>
+            </td>
+            <td>
+              <input type="text" class="inline-field" style="width:210px;" autocomplete="off" data-lpignore="true" id="resolve-note-${r._row}" value="${escapeAttr(draft.note)}" placeholder="Optional reason" oninput="cacheMissingDraft_(${r._row})" onkeydown="if(event.key==='Enter') submitResolveShift(${r._row})">
+            </td>
+            <td><button type="button" id="resolve-save-btn-${r._row}" class="btn-save-shift" onmousedown="event.preventDefault(); this.classList.add('is-saving');" onmouseup="this.classList.remove('is-saving');" onmouseleave="this.classList.remove('is-saving');" onclick="submitResolveShift(${r._row})">✓ Save</button></td>
+          </tr>
+        `;
+      }).join("");
     }
 
     async function submitResolveShift(rowNum) {
-      const timeOutVal = (document.getElementById(`resolve-out-${rowNum}`).value || "").trim();
-      const noteVal = (document.getElementById(`resolve-note-${rowNum}`).value || "").trim();
-      if (!timeOutVal) return showToast("Please enter a Time Out (e.g. 06:00 PM or 18:00).");
+      const outEl = document.getElementById(`resolve-out-${rowNum}`);
+      const noteEl = document.getElementById(`resolve-note-${rowNum}`);
+      const saveBtn = document.getElementById(`resolve-save-btn-${rowNum}`);
+      const timeOutVal = (outEl ? outEl.value : "").trim();
+      const noteVal = (noteEl ? noteEl.value : "").trim();
+
+      if (!timeOutVal) {
+        return showToast("Please enter a Time Out (e.g. 06:00 PM or 18:00).", "error");
+      }
+
+      const prevRecords = cachedManagerRecords.map(r => Object.assign({}, r));
+      const targetIdx = cachedManagerRecords.findIndex(r => Number(r._row) === Number(rowNum));
+      const targetRow = targetIdx >= 0 ? cachedManagerRecords[targetIdx] : null;
+      const prevRowObj = targetRow ? Object.assign({}, targetRow) : null;
+
+      // Remove from Open Shifts immediately and update cached record so switching tabs never brings it back
+      delete missingDraftMap_[rowNum];
+      if (targetRow) {
+        targetRow.timeOut = timeOutVal;
+        if (!targetRow.totalHours) targetRow.totalHours = "Adjusted";
+      }
+
+      const remainingOpen = cachedManagerRecords.filter(r => r.timeIn && !r.timeOut);
+      const activeCountEl = document.getElementById('stat-active-shifts');
+      const missingCountEl = document.getElementById('stat-missing-outs');
+      const dockMissingEl = document.getElementById('dock-count-missing');
+      const dockLiveEl = document.getElementById('dock-count-live');
+      if (activeCountEl) activeCountEl.innerText = remainingOpen.length;
+      if (missingCountEl) missingCountEl.innerText = remainingOpen.length;
+      if (dockMissingEl) dockMissingEl.innerText = remainingOpen.length;
+      if (dockLiveEl) dockLiveEl.innerText = remainingOpen.length;
+
+      const rowTr = saveBtn ? saveBtn.closest('tr') : null;
+      if (rowTr && rowTr.parentNode) {
+        rowTr.parentNode.removeChild(rowTr);
+      }
+      renderMissingTimeOutsTable(remainingOpen);
+      renderLiveTeamBoard(cachedManagerMembers, cachedManagerRecords);
+      filterManagerTable();
+      showToast("Shift saved and removed from Open Shifts.", "success");
 
       const email = localStorage.getItem('mgrEmail') || "";
       const pass = sessionStorage.getItem('mgrSessionPass') || "";
@@ -4604,7 +4797,7 @@
         });
         const data = await res.json();
         if (data.ok) {
-          showToast(data.message);
+          const serverRecords = Array.isArray(data.records) ? data.records : cachedManagerRecords;
           updateTerminalDeckData(
             {
               name: localStorage.getItem('mgrName') || "MANAGER",
@@ -4612,14 +4805,30 @@
               email: email,
               managerCode: localStorage.getItem('mgrCode') || ""
             },
-            data.records || [],
+            serverRecords,
             cachedManagerMembers
           );
         } else {
-          showToast(data.error || "Unable to update shift.");
+          if (prevRowObj && targetIdx >= 0) {
+            cachedManagerRecords[targetIdx] = prevRowObj;
+          } else {
+            cachedManagerRecords = prevRecords;
+          }
+          renderMissingTimeOutsTable(cachedManagerRecords.filter(r => r.timeIn && !r.timeOut));
+          renderLiveTeamBoard(cachedManagerMembers, cachedManagerRecords);
+          filterManagerTable();
+          showToast(data.error || "Unable to update shift.", "error");
         }
       } catch (e) {
-        showToast("Connection error while saving Time Out.");
+        if (prevRowObj && targetIdx >= 0) {
+          cachedManagerRecords[targetIdx] = prevRowObj;
+        } else {
+          cachedManagerRecords = prevRecords;
+        }
+        renderMissingTimeOutsTable(cachedManagerRecords.filter(r => r.timeIn && !r.timeOut));
+        renderLiveTeamBoard(cachedManagerMembers, cachedManagerRecords);
+        filterManagerTable();
+        showToast("Connection error while saving Time Out.", "error");
       }
     }
 
@@ -5747,7 +5956,13 @@
       const dateEl = document.getElementById('date-display');
       if (dateEl) dateEl.innerText = now.toLocaleDateString('en-US', options);
 
-      if (window.shiftStartTime && !isNaN(window.shiftStartTime.getTime())) {
+      const clockCardEl = document.querySelector('#laptop-kiosk .clock-section');
+      const isShiftRunning = Boolean(window.shiftStartTime && !isNaN(window.shiftStartTime.getTime()));
+      if (clockCardEl) {
+        clockCardEl.classList.toggle('is-clock-active', isShiftRunning);
+      }
+
+      if (isShiftRunning) {
         const diffMs = Math.max(0, now - window.shiftStartTime);
         const hrs = Math.floor(diffMs / (1000 * 60 * 60));
         const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
@@ -6998,11 +7213,21 @@
       }
 
       const fullCtx = buildBalancedAdvisorData_();
+      const domMgrName = (document.getElementById('deck-mgr-name')?.innerText || '').trim();
+      const domMgrDept = (document.getElementById('deck-mgr-dept')?.innerText || '').trim();
+      const domMgrCode = (document.getElementById('deck-mgr-code')?.innerText || '').replace(/^CODE:\s*/i, '').trim();
+      const currentManager = {
+        name: (localStorage.getItem('mgrName') || domMgrName || '').trim(),
+        department: (localStorage.getItem('mgrDept') || domMgrDept || '').trim(),
+        email: (localStorage.getItem('mgrEmail') || '').trim(),
+        pdCode: (localStorage.getItem('mgrCode') || domMgrCode || '').trim()
+      };
       const allTabsCtx = {
+        currentManager: currentManager,
         activeDashboardTab: fullCtx.activeDashboardTab,
         referenceDate: fullCtx.referenceDate,
         kpis: fullCtx.kpis,
-        liveTeam: fullCtx.liveTeam,
+        liveTeamPulse: fullCtx.liveTeam,
         insights: fullCtx.insights,
         attendanceLogs: {
           countLabel: (fullCtx.attendanceLogs && fullCtx.attendanceLogs.countLabel) || "",
@@ -7021,14 +7246,23 @@
       };
       const recentHistory = insightsAiChatHistory_.slice(-4).map(m => `${m.role === 'user' ? 'Manager' : 'Tom'}: ${m.text}`).join("\n");
 
+      const uiAndSystemGuide = [
+        "Current Manager: " + (currentManager.name || "Unknown") + ", Department: " + (currentManager.department || "Unknown") + ", PD Code: " + (currentManager.pdCode || "Unknown") + ".",
+        "Do not call the user by name when replying or greeting.",
+        "Manager UI: Top KPI strip displays department, clickable PD-XXXX code pill, manager name with a Team button to add or remove registration teams, Active Now count, Team Members count, Total Logs count, and Open Shifts count.",
+        "Manager Tabs: Live Team shows team filter and roster cards with avatars, active or done or offline badges, elapsed duration, Time In, and Onsite or WFH tags; Insights shows KPIs, Export PPTX Report button, and 4 charts; Attendance Logs shows search, team/mode/status filters, Export Excel button, and log table; Devices manages employee contacts, mobile tokens, status, and Block/Unblock or Remove Account; Open Shifts lets managers enter a closing time and reason to close open shifts; SMS Blast composes and sends team SMS messages; Team Links shares links with employees.",
+        "Employee UI: Portal selector switches Employee and Manager modes, top bar has Day/Night toggle and Switch Portal, and employee sidebar switches between Clock Terminal, Attendance Calendar, Shift History, and Tools and Links."
+      ].join(" ");
+
       const promptOverride = [
         "Your name is Tom. Act as a helpful assistant with a balanced half-assistant, half-human tone—clear and polite like an assistant, yet natural and easy to talk to.",
-        "You have data from all 7 manager tabs: Live Team, Insights, Attendance Logs, Devices, Open Shifts, SMS Blast, and Team Links. Answer questions about any of those tabs using the data below.",
+        "You know the Manager and Employee UI, the current manager's name and PD code, and every person in Live Team Pulse and all 7 tabs. Answer using the UI guide and live data below.",
+        "UI & Manager Context: " + uiAndSystemGuide,
         "Only answer what is asked. You may include a small amount of extra wording to sound natural, but keep it light and not too much.",
         "Do not use symbols like asterisks, hashtags, at-signs, or backticks.",
         recentHistory ? ("Recent chat:\n" + recentHistory) : "",
         "Question: " + cleanQ,
-        "All Tabs Data:\n" + JSON.stringify(allTabsCtx)
+        "Live System Data:\n" + JSON.stringify(allTabsCtx)
       ].filter(Boolean).join("\n\n");
 
       const isHighDemandError_ = (val) => /503|UNAVAILABLE|high demand/i.test(String(val || ""));
@@ -7050,10 +7284,17 @@
         managerCode: activeMgrCode,
         manager_email: activeMgrEmail,
         scope_label: "Tom All Tabs (" + (allTabsCtx.referenceDate || "") + ")",
+        manager_name: currentManager.name,
+        department: currentManager.department,
+        allTabsData: allTabsCtx,
         metrics: {
           chatQuestion: cleanQ,
           manager_code: activeMgrCode,
           manager_email: activeMgrEmail,
+          manager_name: currentManager.name,
+          department: currentManager.department,
+          currentManager: currentManager,
+          allTabsData: allTabsCtx,
           promptOverride: promptOverride
         }
       });
@@ -7498,17 +7739,28 @@
       }
     }
 
+    function updateKioskTeamModeLabel_() {
+      const el = document.getElementById('kiosk-team-mode-text');
+      const sel = document.getElementById('arrangement');
+      if (!el || !sel) return;
+      const teamVal = (localStorage.getItem('team') || 'TEAM').trim().toUpperCase();
+      const modeVal = sel.value || 'Onsite';
+      el.textContent = `${teamVal} • ${modeVal}`;
+    }
+
     function setWorkArrangementQuick(modeVal) {
       const sel = document.getElementById('arrangement');
       if (!sel || sel.disabled) return;
       sel.value = modeVal;
       syncWorkModeButtons_();
+      updateKioskTeamModeLabel_();
     }
 
     (function bindArrangementSync_() {
       const sel = document.getElementById('arrangement');
-      if (sel) sel.addEventListener('change', syncWorkModeButtons_);
+      if (sel) sel.addEventListener('change', () => { syncWorkModeButtons_(); updateKioskTeamModeLabel_(); });
       syncWorkModeButtons_();
+      updateKioskTeamModeLabel_();
     })();
 
     </script>
