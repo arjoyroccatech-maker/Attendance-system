@@ -2674,16 +2674,16 @@
       </div>
     </div>
 
-    <!-- EMPLOYEE KIOSK RECOVERY (Email + 4-Digit Auth Code Only) -->
+    <!-- EMPLOYEE KIOSK RECOVERY (Email + 4-Digit Login Code Only) -->
     <div id="employee-recover" class="card setup-card">
       <div class="form-icon-header" style="background:var(--blue-bg); color:var(--blue);">
         <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
       </div>
       <h2>Restore Existing Kiosk</h2>
-      <p>Enter your registered Work Email and 4-digit Auth Code to restore your kiosk.</p>
+      <p>Enter your registered Work Email and 4-digit Login Code to restore your kiosk.</p>
       <label>Registered Work Email</label>
       <input type="email" id="recEmail" placeholder="e.g. john.doe@company.com" autocomplete="email">
-      <label>Your 4-Digit Auth Code</label>
+      <label>Your 4-Digit Login Code</label>
       <input type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="4" id="recPin" class="masked-input" placeholder="••••" style="text-align: center; font-size: 24px; letter-spacing: 8px;" onkeydown="if(event.key==='Enter') submitKioskRecovery()">
       <button class="btn-save" id="btn-recover-kiosk" onclick="submitKioskRecovery()">Restore My Kiosk</button>
       <span class="sub-link" onclick="switchCard('laptop-setup')">← Back to New Device Setup</span>
@@ -3437,7 +3437,7 @@
       const btn = document.getElementById('btn-emp-unlock');
 
       if (!enteredCode || enteredCode.length !== 4) {
-        errEl.innerText = "Please enter your 4-digit Auth Code.";
+        errEl.innerText = "Please enter your 4-digit Login Code.";
         return;
       }
 
@@ -3509,7 +3509,7 @@
       const btn = document.getElementById('btn-recover-kiosk');
 
       if (!email || email.indexOf("@") < 1) return showToast("Please enter your registered Work Email.");
-      if (!pin || pin.length !== 4) return showToast("Please enter your 4-digit Auth Code.");
+      if (!pin || pin.length !== 4) return showToast("Please enter your 4-digit Login Code.");
 
       btn.disabled = true;
       btn.innerText = "Restoring Kiosk...";
